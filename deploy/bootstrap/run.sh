@@ -181,7 +181,11 @@ fi
 phase=database
 step "Start PostgreSQL and apply migrations"
 kubectl -n "$namespace" apply --server-side --field-manager=atlas -f "$work/manifests/base/database.yaml"
-kubectl -n "$namespace" rollout status sts/postgres --timeout=240s
+if ! kubectl -n "$namespace" rollout status sts/postgres --timeout=240s; then
+  kubectl -n "$namespace" describe pod postgres-0 >&2 || true
+  kubectl -n "$namespace" logs postgres-0 --tail=80 >&2 || true
+  exit 1
+fi
 migration="atlas-migrate-$(openssl rand -hex 7)"
 jq -n --arg name "$migration" --arg image "$server_image" '{
   apiVersion:"batch/v1",kind:"Job",metadata:{name:$name},spec:{backoffLimit:2,activeDeadlineSeconds:90,ttlSecondsAfterFinished:86400,

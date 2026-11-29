@@ -40,7 +40,8 @@ spec:
           readinessProbe:
             exec:
               command: [pg_isready, -h, 127.0.0.1, -U, atlas, -d, atlas]
-            periodSeconds: 2
+            timeoutSeconds: 10
+            periodSeconds: 10
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {memory: 512Mi}
