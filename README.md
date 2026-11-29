@@ -28,6 +28,21 @@ For a detached start, use `docker compose up -d` and follow `docker compose logs
 | `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | Optional. Register the exact callback `http://localhost:8080/api/auth/github/callback` for local use. |
 | `ATLAS_RESUME_PATH` | Optional override. The bundled SWE résumé is served by default. To use another PDF, add it to `web/public` and supply its site path. |
 
+### Recover a Compose node password mismatch
+
+The `k3s-node` volume preserves the node password across container replacements. If an existing Compose cluster reports `NodePasswordValidationFailed` with `hash does not match`, start K3s with the updated Compose file. Once its API responds, remove the stale registration secret for the single Compose node. K3s recreates it using the password in the new volume.
+
+```sh
+docker compose up -d k3s
+docker compose exec -T k3s kubectl get --raw=/readyz
+docker compose exec -T k3s kubectl -n kube-system delete secret atlas-k3s.node-password.k3s
+docker compose restart k3s
+docker compose up -d
+docker compose logs -f bootstrap
+```
+
+Wait for `ATLAS · Ready` before checking `curl -fsS http://127.0.0.1:8080/readyz`. This recovery keeps the existing cluster and database volumes.
+
 ## How it runs
 
 Compose starts K3s, BuildKit, and a private registry. The bootstrap service builds the project images, installs KEDA, migrates PostgreSQL, deploys the stack, and verifies readiness. The application and observability components run as Kubernetes pods. Caddy serves Next.js, the Go browser API, and same-origin WebSockets.

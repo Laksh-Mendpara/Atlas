@@ -50,6 +50,7 @@ services:
       - /run
     volumes:
       - k3s-data:/var/lib/rancher/k3s
+      - k3s-node:/etc/rancher/node
       - kubeconfig:/kubeconfig
       - ./deploy/bootstrap/registries.yaml:/etc/rancher/k3s/registries.yaml:ro
     ports:
@@ -140,6 +141,7 @@ networks:
 
 volumes:
   k3s-data:
+  k3s-node:
   kubeconfig:
   registry-data:
   builder-socket:
