@@ -1,0 +1,1 @@
+ALTER TABLE jobs ADD COLUMN submitted_by text REFERENCES users(id) ON DELETE SET NULL;
