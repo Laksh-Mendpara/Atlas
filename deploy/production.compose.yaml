@@ -1,0 +1,16 @@
+services:
+  deploy:
+    build:
+      context: ..
+      dockerfile: deploy/bootstrap/Dockerfile
+    network_mode: host
+    environment:
+      KUBECONFIG: /kubeconfig/config
+      ATLAS_MODE: production
+      ATLAS_ORIGIN: ${ATLAS_ORIGIN:?Set the public HTTPS origin}
+      ATLAS_WEB_IMAGE: ${ATLAS_WEB_IMAGE:?Set the published web image digest}
+      ATLAS_SERVER_IMAGE: ${ATLAS_SERVER_IMAGE:?Set the published server image digest}
+      ATLAS_WORKER_IMAGE: ${ATLAS_WORKER_IMAGE:?Set the published worker image digest}
+    volumes:
+      - ..:/source:ro
+      - ${ATLAS_KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}:/kubeconfig/config:ro
