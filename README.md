@@ -1,0 +1,64 @@
+# ATLAS
+
+Laksh Mendpara’s engineering portfolio with an interactive Kubernetes lab built into the ATLAS section. Submit bounded, predefined workloads, watch workers scale, inject a controlled worker failure, and follow lease recovery and result fencing in the activity timeline.
+
+## Run locally
+
+Use a Docker engine that supports privileged Linux containers and the Docker Compose plugin. Internet access is needed for the initial image and dependency downloads. No host Kubernetes, Go, Node.js, or Helm setup is required.
+
+```sh
+docker compose up
+```
+
+Watch for `ATLAS · Ready` in the bootstrap logs. Open the [portfolio](http://localhost:8080), [shared worker lab](http://localhost:8080/atlas), [jobs and activity](http://localhost:8080/atlas/experiment/shared/inspect), or [benchmarks](http://localhost:8080/atlas/benchmarks).
+
+[Grafana](http://localhost:3001) uses the `admin` username and a generated cluster-local password. Run the following command in your own terminal to retrieve it.
+
+```sh
+docker compose exec -T k3s kubectl -n atlas get secret atlas-secrets -o 'go-template={{index .data "grafana-password" | base64decode}}{{"\n"}}'
+```
+
+For a detached start, use `docker compose up -d` and follow `docker compose logs -f bootstrap`. After source edits, rerun `docker compose up -d` to rebuild and deploy. Normal shutdown is `docker compose down`, which preserves the cluster and application data. Deleting the named volumes also deletes the database and telemetry.
+
+| Setting | Default |
+|---|---|
+| `ATLAS_COMPOSE_SUBNET`, `ATLAS_NODE_IP` | `172.29.230.0/24` and `172.29.230.10`. Set both before the first start if the subnet overlaps another local network. |
+| `ATLAS_WEB_PORT` | `8080` on loopback |
+| `ATLAS_GRAFANA_PORT` | `3001` on loopback |
+| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | Optional. Register the exact callback `http://localhost:8080/api/auth/github/callback` for local use. |
+| `ATLAS_RESUME_PATH` | Optional override. The bundled SWE résumé is served by default. To use another PDF, add it to `web/public` and supply its site path. |
+
+## How it runs
+
+Compose starts K3s, BuildKit, and a private registry. The bootstrap service builds the project images, installs KEDA, migrates PostgreSQL, deploys the stack, and verifies readiness. The application and observability components run as Kubernetes pods. Caddy serves Next.js, the Go browser API, and same-origin WebSockets.
+
+The shared lab is the default. Visitors can open an optional personal lab with session-scoped results. Both worker Deployments start automatically. Each pod gets its pool and identity through the Downward API, registers with the scheduler and heartbeats every second. Each pool has a minimum of two replicas, a maximum of ten, and a KEDA target of 25 queued jobs per worker. The personal pool admits one run at a time. The shared lab accepts contributions up to the run cap.
+
+The default workload is 100 graph jobs paced to at least five seconds per attempt. Each run allows five crash requests, one pending at a time. Job assignments shows the worker process, crash attribution, lease expiration, and reassignment for each job.
+
+PostgreSQL holds queue state, attempt epochs, leases, results, and the event feed. A crash request goes to the next worker that renews an active lease. Kubernetes restarts the container, and the scheduler independently expires and reassigns its existing leases. Each completion must match the current worker, epoch, and unexpired lease. See [the architecture and failure model](docs/architecture.md) for transaction boundaries and recovery behavior.
+
+```sh
+docker compose exec -T k3s kubectl -n atlas get pods,deployments,hpa
+docker compose logs --tail 50 bootstrap
+docker compose run --rm --no-deps ops smoke
+```
+
+The smoke test uses a personal slot to run the 500-job scenario and checks scale-up, two worker crashes, attempt reassignment, traces, and scale-down. It requires an idle personal pool.
+
+## Test in Docker
+
+```sh
+docker compose up -d --wait test-db
+docker compose run --rm --no-deps \
+  -e ATLAS_TEST_DATABASE_URL='postgres://atlas_test:atlas_test@test-db:5432/atlas_test?sslmode=disable' \
+  go-tool go test -p 4 ./...
+docker compose run --rm --no-deps node-tool sh -c 'npm ci && npm run build'
+docker compose stop test-db
+```
+
+On Linux, set `ATLAS_UID` and `ATLAS_GID` to your user and group IDs if they differ from 1000.
+
+## Benchmark and deploy
+
+Use the [benchmark guide](docs/benchmarks.md) to measure the worker pool in an isolated Compose project. Use the [public VM runbook](docs/deployment.md) to deploy the same images with TLS, off-VM backups, and private Grafana access.
