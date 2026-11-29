@@ -1,0 +1,405 @@
+.page {
+  padding-block: 38px 70px;
+}
+.page h1 {
+  margin: 15px 0 8px;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+}
+.intro {
+  max-width: 70ch;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 22px;
+}
+.breadcrumb,
+.toolbar,
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.breadcrumb a,
+.link {
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+.breadcrumb a:hover,
+.link:hover {
+  text-decoration: underline;
+}
+.toolbar {
+  margin: 12px 0 18px;
+}
+.toolbar label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: var(--subtle);
+  font-size: 0.94rem;
+}
+.toolbar select,
+.search {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+}
+.toolbar > span {
+  color: var(--muted);
+  font: 0.8rem var(--mono);
+}
+.group {
+  margin-top: 26px;
+}
+.group h2 {
+  margin-bottom: 10px;
+}
+.chartGrid,
+.runStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 13px;
+}
+.chart,
+.notice,
+.empty,
+.console,
+.runStat {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.jobList {
+  display: grid;
+  gap: 7px;
+}
+.timingDetails {
+  margin: 12px 0 17px;
+}
+.timingDetails summary {
+  color: var(--subtle);
+  cursor: pointer;
+  padding: 5px 0;
+}
+.timingDetails[open] summary {
+  margin-bottom: 9px;
+}
+.job {
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--panel-deep);
+}
+.job summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  line-height: 1.7;
+}
+.job summary > :is(code, span) {
+  margin-inline-start: 9px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.job summary [data-status="completed"] {
+  color: var(--accent);
+}
+.job summary [data-status="failed"] {
+  color: var(--bad);
+}
+.jobDetails {
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.jobDetails p {
+  margin: 0;
+  color: var(--subtle);
+}
+.jobDetails dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px 14px;
+}
+.jobDetails dt {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.jobDetails dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.jobDetails .jobResult {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.jobResult code {
+  color: var(--accent);
+}
+.chart {
+  min-width: 0;
+}
+.chart h3 {
+  margin: 0 0 9px;
+  font-size: 1rem;
+}
+.chart canvas {
+  width: 100%;
+  height: 145px;
+  display: block;
+  touch-action: pan-y;
+}
+.chartLegend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 4px 10px;
+  margin-top: 5px;
+}
+.chartLegend > div {
+  display: grid;
+  grid-template-columns: 7px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.seriesDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.chartLegend strong {
+  color: var(--text);
+  font-family: var(--mono);
+}
+.chartTime {
+  color: var(--muted);
+  font: 0.74rem var(--mono);
+  margin: 9px 0 0;
+}
+.empty {
+  margin: 10px 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.notice {
+  margin-block: 10px;
+  color: var(--warn);
+}
+.runStats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+}
+.runStat dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.runStat dd {
+  margin: 6px 0 0;
+  color: var(--accent);
+  font: 600 1.22rem/1.25 var(--mono);
+}
+.tabs {
+  margin: 21px 0 12px;
+}
+.tabs button {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--subtle);
+  background: var(--panel);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #5ba68d;
+  background: #223831;
+}
+.console {
+  padding: 0;
+}
+.console h2 {
+  padding: 13px 16px 0;
+  margin: 0;
+}
+.console .toolbar {
+  padding: 0 13px;
+}
+.tableScroll {
+  overflow: auto;
+  max-height: 560px;
+}
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.table th,
+.table td {
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.table th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.table td {
+  color: var(--subtle);
+  font-size: 0.91rem;
+}
+.table .code {
+  font: 0.8rem/1.5 var(--mono);
+  white-space: nowrap;
+}
+.table code {
+  overflow-wrap: anywhere;
+}
+.pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.traceID {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.tracePanel {
+  margin: 18px 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.tracePanel h2 {
+  margin: 0 0 14px;
+}
+.assignmentPath {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.assignmentPath li {
+  flex: 1 1 min(100%, 230px);
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 7px;
+  background: var(--panel-deep);
+  font-size: 0.86rem;
+}
+.assignmentPath li[data-interrupted="true"] {
+  border-inline-start-color: var(--bad);
+}
+.assignmentPath code,
+.workerLanes code {
+  overflow-wrap: anywhere;
+  font: 0.78rem/1.4 var(--mono);
+}
+.assignmentPath span,
+.workerLanes button > span {
+  color: var(--muted);
+}
+.workerAssignments {
+  margin: 16px 0;
+}
+.workerAssignments h3 {
+  margin: 0;
+}
+.workerLanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 8px;
+  max-height: 255px;
+  overflow: auto;
+  padding: 4px;
+}
+.workerLanes button {
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px;
+  text-align: left;
+  background: var(--panel-deep);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.workerLanes button:hover,
+.workerLanes button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.assignmentBar {
+  display: flex;
+  height: 5px;
+  background: var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.assignmentBar i {
+  background: var(--blue);
+}
+.assignmentBar i[data-crash] {
+  background: var(--bad);
+}
+.job summary .crashBadge {
+  color: var(--bad);
+}
+.span {
+  display: grid;
+  gap: 5px;
+  padding-block: 8px;
+}
+.spanHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.spanHeader span {
+  color: var(--muted);
+  font: 0.79rem var(--mono);
+}
+.spanTrack {
+  position: relative;
+  height: 13px;
+  overflow: hidden;
+  background: #293b43;
+  border-radius: 4px;
+}
+.spanTrack i {
+  position: absolute;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.spanTrack i[data-worker="true"] {
+  background: var(--blue);
+}
+.spanTrack i[data-error="true"] {
+  background: var(--bad);
+}
+.runCode {
+  color: var(--subtle);
+  font: 0.84rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
