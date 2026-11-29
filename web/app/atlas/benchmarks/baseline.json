@@ -1,0 +1,42 @@
+[
+  {
+    "id": "42466e84b0c7dd5bb81a583c2a165893",
+    "commit": "93d82a959c62485646cdbba2b670aeda463fa9c3d486cbfaf1ad557f2d2e2ac1",
+    "machine": "Local Docker K3s cluster, 8 logical CPUs and 15.5 GiB host memory visible to Docker",
+    "workers": 8,
+    "kind": "hash",
+    "intensity": "medium",
+    "submitted": 10000,
+    "completed": 10000,
+    "failed": 0,
+    "lost": 0,
+    "duplicateCommits": 0,
+    "durationSeconds": 77.45004,
+    "throughput": 129.11549174151492,
+    "p50Ms": 46591.89,
+    "p95Ms": 74565.05579999997,
+    "p99Ms": 76625.44750000001,
+    "recoveryMs": null,
+    "measuredAt": "2026-11-29T13:11:44.617720126Z"
+  },
+  {
+    "id": "c1be184e22c56b76d43c010648661da9",
+    "commit": "93d82a959c62485646cdbba2b670aeda463fa9c3d486cbfaf1ad557f2d2e2ac1",
+    "machine": "Local Docker K3s cluster, 8 logical CPUs and 15.5 GiB host memory visible to Docker",
+    "workers": 8,
+    "kind": "compression",
+    "intensity": "medium",
+    "submitted": 128,
+    "completed": 128,
+    "failed": 0,
+    "lost": 0,
+    "duplicateCommits": 0,
+    "durationSeconds": 10.780432,
+    "throughput": 11.873364629543603,
+    "p50Ms": 3912.7735000000002,
+    "p95Ms": 6867.0701500000005,
+    "p99Ms": 8748.257380000001,
+    "recoveryMs": 5357.061,
+    "measuredAt": "2026-11-29T13:12:08.726551332Z"
+  }
+]
