@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlas-worker-shared
+  labels: {app: atlas-worker, atlas-pool: shared}
+spec:
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: atlas-worker, atlas-pool: shared}
+  template:
+    metadata:
+      labels: {app: atlas-worker, atlas-pool: shared}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 35
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: atlas-worker
+          env:
+            - {name: ATLAS_POOL, value: shared}
+            - {name: ATLAS_SERVER_URL, value: "http://atlas-server-internal:8081"}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel:4317"}
+            - name: ATLAS_WORKER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: shared-token}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_UID
+              valueFrom:
+                fieldRef: {fieldPath: metadata.uid}
+          ports:
+            - {name: probes, containerPort: 8082}
+          startupProbe:
+            httpGet: {path: /livez, port: probes}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /readyz, port: probes}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /livez, port: probes}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 40m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlas-worker-personal
+  labels: {app: atlas-worker, atlas-pool: personal}
+spec:
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: atlas-worker, atlas-pool: personal}
+  template:
+    metadata:
+      labels: {app: atlas-worker, atlas-pool: personal}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 35
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: atlas-worker
+          env:
+            - {name: ATLAS_POOL, value: personal}
+            - {name: ATLAS_SERVER_URL, value: "http://atlas-server-internal:8081"}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel:4317"}
+            - name: ATLAS_WORKER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: personal-token}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_UID
+              valueFrom:
+                fieldRef: {fieldPath: metadata.uid}
+          ports:
+            - {name: probes, containerPort: 8082}
+          startupProbe:
+            httpGet: {path: /livez, port: probes}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /readyz, port: probes}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /livez, port: probes}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 40m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}

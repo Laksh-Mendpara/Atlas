@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-config
+data:
+  Caddyfile: |
+    {
+      admin off
+    }
+    {$ATLAS_CADDY_SITE} {
+      encode zstd gzip
+      header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        X-Frame-Options DENY
+        -Server
+      }
+      @atlas path /api/* /ws/* /readyz
+      handle @atlas {
+        reverse_proxy atlas-server:8080
+      }
+      handle {
+        reverse_proxy atlas-web:3000
+      }
+    }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: caddy-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy
+spec:
+  selector: {app: caddy}
+  ports:
+    - {name: http, port: 8080, targetPort: local}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caddy
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: caddy}
+  template:
+    metadata:
+      labels: {app: caddy}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
+      containers:
+        - name: caddy
+          image: caddy:2.10.2-alpine
+          envFrom:
+            - configMapRef: {name: atlas-runtime}
+          ports:
+            - {name: local, containerPort: 8080}
+            - {name: http, containerPort: 80}
+            - {name: https, containerPort: 443}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: caddyfile, mountPath: /etc/caddy, readOnly: true}
+            - {name: certificates, mountPath: /data}
+            - {name: runtime, mountPath: /config}
+      volumes:
+        - name: caddyfile
+          configMap: {name: caddy-config}
+        - name: certificates
+          persistentVolumeClaim: {claimName: caddy-data}
+        - name: runtime
+          emptyDir: {}

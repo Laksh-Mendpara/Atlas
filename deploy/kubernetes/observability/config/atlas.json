@@ -1,0 +1,246 @@
+{
+  "uid": "atlas-lab",
+  "title": "ATLAS Lab",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Queued and running jobs",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_jobs_queued"
+        },
+        {
+          "refId": "B",
+          "expr": "atlas_jobs_running"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Job throughput",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(atlas_actions_total{action=\"complete\",outcome=\"ok\"}[1m])) or vector(0)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Desired and ready replicas",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_kubernetes_desired_replicas"
+        },
+        {
+          "refId": "B",
+          "expr": "atlas_kubernetes_ready_replicas"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Lease expirations and retries",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_lease_expirations"
+        },
+        {
+          "refId": "B",
+          "expr": "atlas_job_retries"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "HTTP request rate and errors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status)(rate(atlas_http_request_duration_seconds_count[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "API latency",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by(le)(rate(atlas_http_request_duration_seconds_bucket{route=~\".* /api/.*\"}[5m])))"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by(le)(rate(atlas_http_request_duration_seconds_bucket{route=~\".* /api/.*\"}[5m])))"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by(le)(rate(atlas_http_request_duration_seconds_bucket{route=~\".* /api/.*\"}[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Worker CPU cores",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_worker_cpu_cores"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Worker memory bytes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_worker_memory_bytes"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Worker pods and restarts",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "atlas_worker_pending_pods"
+        },
+        {
+          "refId": "B",
+          "expr": "atlas_worker_container_restarts"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Stale result rejections",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(atlas_actions_total{action=\"complete\",outcome=\"stale\"}[5m])) or vector(0)"
+        }
+      ]
+    }
+  ]
+}

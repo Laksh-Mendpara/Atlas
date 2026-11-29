@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: atlas-server
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: atlas-observer
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+  - apiGroups: [metrics.k8s.io]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: atlas-observer
+subjects:
+  - {kind: ServiceAccount, name: atlas-server}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: atlas-observer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atlas-server
+spec:
+  selector: {app: atlas-server}
+  ports:
+    - {name: http, port: 8080, targetPort: public}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atlas-server-internal
+spec:
+  selector: {app: atlas-server}
+  ports:
+    - {name: internal, port: 8081, targetPort: internal}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlas-server
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: atlas-server}
+  template:
+    metadata:
+      labels: {app: atlas-server}
+    spec:
+      serviceAccountName: atlas-server
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: server
+          image: atlas-server
+          envFrom:
+            - configMapRef: {name: atlas-runtime}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: database-url}
+            - name: ATLAS_SHARED_TOKEN
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: shared-token}
+            - name: ATLAS_PERSONAL_TOKEN
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: personal-token}
+            - name: ATLAS_BENCHMARK_TOKEN
+              valueFrom:
+                secretKeyRef: {name: atlas-secrets, key: benchmark-token}
+            - name: GITHUB_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef: {name: atlas-github, key: client-id, optional: true}
+            - name: GITHUB_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: atlas-github, key: client-secret, optional: true}
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef: {fieldPath: metadata.namespace}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel:4317"}
+            - {name: ATLAS_TEMPO_URL, value: "http://tempo:3200"}
+            - {name: ATLAS_LOKI_URL, value: "http://loki:3100"}
+            - {name: ATLAS_PROMETHEUS_URL, value: "http://prometheus:9090"}
+          ports:
+            - {name: public, containerPort: 8080}
+            - {name: internal, containerPort: 8081}
+          readinessProbe:
+            httpGet: {path: /readyz, port: public}
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /livez, port: public}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: atlas-web
+spec:
+  selector: {app: atlas-web}
+  ports:
+    - {port: 3000, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atlas-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: atlas-web}
+  template:
+    metadata:
+      labels: {app: atlas-web}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: atlas-web
+          env:
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel:4318"}
+            - {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: "http/protobuf"}
+            - {name: OTEL_SERVICE_NAME, value: atlas-web}
+          ports:
+            - {name: http, containerPort: 3000}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 4
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}

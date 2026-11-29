@@ -1,0 +1,146 @@
+services:
+  registry:
+    image: registry:3.0.0
+    volumes:
+      - registry-data:/var/lib/registry
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:5000/v2/]
+      interval: 2s
+      timeout: 2s
+      retries: 40
+
+  buildkit:
+    image: moby/buildkit:v0.27.0
+    privileged: true
+    command: [--addr, unix:///run/buildkit/buildkitd.sock]
+    volumes:
+      - builder-socket:/run/buildkit
+      - builder-cache:/var/lib/buildkit
+      - ./deploy/bootstrap/buildkitd.toml:/etc/buildkit/buildkitd.toml:ro
+    depends_on:
+      registry:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, buildctl, debug, workers]
+      interval: 2s
+      timeout: 2s
+      retries: 40
+
+  k3s:
+    image: rancher/k3s:v1.35.9-k3s1
+    hostname: atlas-k3s
+    privileged: true
+    cgroup: private
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: ${ATLAS_NODE_IP:-172.29.230.10}
+    command:
+      - server
+      - --disable=traefik
+      - --disable=servicelb
+      - --tls-san=k3s
+      - --node-ip=${ATLAS_NODE_IP:-172.29.230.10}
+      - --kube-controller-manager-arg=horizontal-pod-autoscaler-sync-period=5s
+      - --write-kubeconfig=/kubeconfig/config
+      - --write-kubeconfig-mode=0600
+    environment:
+      KUBECONFIG: /kubeconfig/config
+    tmpfs:
+      - /run
+    volumes:
+      - k3s-data:/var/lib/rancher/k3s
+      - kubeconfig:/kubeconfig
+      - ./deploy/bootstrap/registries.yaml:/etc/rancher/k3s/registries.yaml:ro
+    ports:
+      - "127.0.0.1:${ATLAS_WEB_PORT:-8080}:30080"
+      - "127.0.0.1:${ATLAS_GRAFANA_PORT:-3001}:30300"
+    healthcheck:
+      test: [CMD, kubectl, wait, --for=condition=Ready, node/atlas-k3s, --timeout=2s]
+      interval: 3s
+      timeout: 4s
+      retries: 60
+
+  bootstrap:
+    image: atlas-bootstrap:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: deploy/bootstrap/Dockerfile
+    environment:
+      ATLAS_ORIGIN: http://localhost:${ATLAS_WEB_PORT:-8080}
+      ATLAS_MODE: ${ATLAS_MODE:-local}
+      ATLAS_RESUME_PATH: ${ATLAS_RESUME_PATH:-}
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
+      GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
+    volumes:
+      - .:/source:ro
+      - kubeconfig:/kubeconfig:ro
+      - builder-socket:/run/buildkit:ro
+    depends_on:
+      k3s:
+        condition: service_healthy
+      buildkit:
+        condition: service_healthy
+
+  ops:
+    image: atlas-bootstrap:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: deploy/bootstrap/Dockerfile
+    profiles: [tools]
+    volumes:
+      - .:/source:ro
+      - kubeconfig:/kubeconfig:ro
+
+  go-tool:
+    image: golang:1.25.9-bookworm
+    profiles: [tools]
+    user: "${ATLAS_UID:-1000}:${ATLAS_GID:-1000}"
+    working_dir: /source
+    environment:
+      GOCACHE: /tmp/go-build
+      GOMODCACHE: /tmp/go-mod
+    volumes:
+      - .:/source
+
+  node-tool:
+    image: node:24-bookworm-slim
+    profiles: [tools]
+    user: "${ATLAS_UID:-1000}:${ATLAS_GID:-1000}"
+    working_dir: /source/web
+    environment:
+      npm_config_cache: /tmp/npm
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - .:/source
+
+  test-db:
+    image: postgres:17.9-bookworm
+    profiles: [tools]
+    environment:
+      POSTGRES_DB: atlas_test
+      POSTGRES_USER: atlas_test
+      POSTGRES_PASSWORD: atlas_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, atlas_test, -d, atlas_test]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME:-portfolio}-atlas
+    ipam:
+      config:
+        - subnet: ${ATLAS_COMPOSE_SUBNET:-172.29.230.0/24}
+
+volumes:
+  k3s-data:
+  kubeconfig:
+  registry-data:
+  builder-socket:
+  builder-cache:

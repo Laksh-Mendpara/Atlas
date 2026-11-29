@@ -1,0 +1,59 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: atlas-worker-shared
+  namespace: atlas
+spec:
+  scaleTargetRef:
+    name: atlas-worker-shared
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  pollingInterval: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - {type: Pods, value: 8, periodSeconds: 15}
+  triggers:
+    - type: metrics-api
+      metricType: AverageValue
+      metadata:
+        url: http://atlas-server-internal.atlas.svc.cluster.local:8081/internal/scaling/shared
+        format: json
+        valueLocation: queued
+        targetValue: "25"
+        timeout: "2000"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: atlas-worker-personal
+  namespace: atlas
+spec:
+  scaleTargetRef:
+    name: atlas-worker-personal
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  pollingInterval: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - {type: Pods, value: 8, periodSeconds: 15}
+  triggers:
+    - type: metrics-api
+      metricType: AverageValue
+      metadata:
+        url: http://atlas-server-internal.atlas.svc.cluster.local:8081/internal/scaling/personal
+        format: json
+        valueLocation: queued
+        targetValue: "25"
+        timeout: "2000"
