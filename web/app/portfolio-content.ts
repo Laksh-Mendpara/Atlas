@@ -36,6 +36,21 @@ export const achievements = [
 ];
 
 export const githubProfile = "https://github.com/Laksh-Mendpara";
+export const atlasSource = "/atlas-media/source.tar.gz";
+export const availability = "Available for full-time roles from June 2027";
+
+export const technicalSkills = [
+  ["Languages", "Go, Python, C, C++, Java, Rust, SQL"],
+  [
+    "Systems and infrastructure",
+    "Linux, Kubernetes, Docker, PostgreSQL, Kafka, Redis",
+  ],
+  [
+    "Reliability and performance",
+    "Prometheus, OpenTelemetry, load testing, performance profiling",
+  ],
+] as const;
+
 export const linkedIn = "https://linkedin.com/in/laksh-mendpara/";
 export const email = "lakshmendpara4@gmail.com";
 export const mobile = { display: "+91 7778894104", dial: "+917778894104" };
@@ -129,6 +144,7 @@ export type Project = {
   title: string;
   category: ProjectCategory;
   dates: string;
+  featured?: boolean;
   summary: string;
   evidence: string;
   signals: TechnicalNote[];
@@ -139,12 +155,13 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Real-Time Transaction Fraud Detection",
+    featured: true,
     category: "Systems",
     dates: "Oct 2025 – Jan 2026",
     summary:
       "Real-time transaction risk scoring that combines rolling behavior, graph analytics, and an online ML ensemble.",
     evidence:
-      "70,000+ transactions/min at <40 ms end to end in team load tests",
+      "~70,000 simulated transactions/min · ~40 ms latency in team tests",
     signals: [
       [
         "Delivery guarantees",
@@ -172,7 +189,35 @@ export const projects: Project[] = [
     ],
   },
   {
+    title: "FileNest",
+    featured: true,
+    category: "Systems",
+    dates: "Jun – Sep 2025",
+    summary:
+      "Distributed semantic file search across a ten-peer Kademlia network.",
+    evidence:
+      "<100 ms search latency and 15–20 files/s indexing in team benchmarks",
+    signals: [
+      [
+        "Distributed index",
+        "Four-level embedding index assigns clusters to peers through a Kademlia DHT; weighted centroids update as files arrive.",
+      ],
+      [
+        "Search",
+        "Cosine pruning skips irrelevant branches; search and indexing benchmarked across a ten-node mesh.",
+      ],
+    ],
+    tools: ["Go", "libp2p", "Kademlia DHT", "Embeddings"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/siddhantgahankari/FileNest",
+      },
+    ],
+  },
+  {
     title: "Sovereign SQL Engine",
+    featured: true,
     category: "Systems",
     dates: "Feb – May 2026",
     summary:
@@ -201,33 +246,8 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "FileNest",
-    category: "Systems",
-    dates: "Jun – Sep 2025",
-    summary:
-      "Distributed semantic file search across a ten-peer Kademlia network.",
-    evidence:
-      "<100 ms search latency and 15–20 files/s indexing in team benchmarks",
-    signals: [
-      [
-        "Distributed index",
-        "Four-level embedding index assigns clusters to peers through a Kademlia DHT; weighted centroids update as files arrive.",
-      ],
-      [
-        "Search",
-        "Cosine pruning skips irrelevant branches; search and indexing benchmarked across a ten-node mesh.",
-      ],
-    ],
-    tools: ["Go", "libp2p", "Kademlia DHT", "Embeddings"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/siddhantgahankari/FileNest",
-      },
-    ],
-  },
-  {
     title: "AlpShell",
+    featured: true,
     category: "Systems",
     dates: "Feb – Apr 2025",
     summary:
@@ -249,42 +269,18 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "Dynamic Agentic RAG",
-    category: "Applied ML",
-    dates: "Sep – Dec 2024",
-    summary:
-      "Agentic document QA measured with retrieval and reranking held constant.",
-    evidence: "91.17% to 95.27% answer relevance on a CUAD subset",
-    signals: [
-      [
-        "Experiment",
-        "Two answer-revision passes tested on a CUAD subset with retrieval and reranking held fixed; Pathway experiments ran in Docker.",
-      ],
-      [
-        "Quality and latency",
-        "Relevance rose from 91.17% to 95.27%; runtime moved from 19.2 s to 45.52 s on Apple M1.",
-      ],
-    ],
-    tools: ["Python", "Pathway", "Docker", "Reranking"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/pack0shades/DynamicAgenticRAG",
-      },
-    ],
-  },
-  {
-    title: "WARPxMetafusion",
+    title: "WARP x Metafusion",
+    featured: true,
     category: "Applied ML",
     dates: "Jan – Apr 2025",
     summary:
-      "Natural-language MongoDB queries served by a fine-tuned 3B model.",
-    evidence: "3B model · 16 GB GPU memory · sub-second latency",
+      "A natural-language MongoDB query engine deployed in collaboration with Metafusion.",
+    evidence: "3B model · 16 GB GPU memory · sub-second deployment latency",
     signals: [
       ["Training", "LoRA fine-tuning for structured query generation"],
       [
         "Deployment",
-        "Deployed in collaboration with Metafusion. The 3B model runs within 16 GB of GPU memory at sub-second latency.",
+        "Converted the fine-tuned model to GGUF and served it in a llama.cpp container.",
       ],
     ],
     tools: ["Python", "C++", "llama.cpp", "Unsloth", "MongoDB"],
@@ -369,6 +365,31 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export const featuredProjects = projects.filter(({ featured }) => featured);
+
+export const atlasProject: Project = {
+  title: "ATLAS",
+  category: "Systems",
+  dates: "Live portfolio runtime",
+  summary:
+    "A Go job scheduler built into this portfolio. Submit jobs, watch Kubernetes scale the worker pool, and trace an interrupted job through recovery.",
+  evidence:
+    "10,000 jobs completed at 129.1 jobs/s in a single-node reference run",
+  signals: [
+    [
+      "Recovery",
+      "PostgreSQL leases and attempt epochs fence stale workers after a job is reclaimed.",
+    ],
+    ["Scaling", "KEDA turns queue depth into Kubernetes worker replicas."],
+  ],
+  tools: ["Go", "Kubernetes", "PostgreSQL", "KEDA", "OpenTelemetry"],
+  links: [
+    { label: "Overview", href: "/#atlas" },
+    { label: "Run jobs", href: "/atlas" },
+    { label: "Watch recovery", href: "/atlas/demo" },
+  ],
+};
 
 export const research = [
   {

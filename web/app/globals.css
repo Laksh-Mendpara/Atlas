@@ -311,3 +311,11 @@ section[id] {
     padding-inline: 11px;
   }
 }
+
+.system-status a {
+  align-content: center;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.85rem;
+}

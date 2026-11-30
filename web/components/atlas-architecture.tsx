@@ -1,14 +1,14 @@
 import styles from "@/app/portfolio.module.css";
 
-export function AtlasRuntimeFacts({ compact = false }: { compact?: boolean }) {
+function AtlasRuntimeFacts() {
   return (
-    <dl className={compact ? styles.compactFacts : styles.runtimeFacts}>
+    <dl className={styles.runtimeFacts}>
       <div>
-        <dt>{compact ? "Autoscaled pods per pool" : "Replicas per pool"}</dt>
+        <dt>Replicas per pool</dt>
         <dd>2–10</dd>
       </div>
       <div>
-        <dt>{compact ? "Jobs per pod" : "Concurrent jobs per pod"}</dt>
+        <dt>Concurrent jobs per pod</dt>
         <dd>4</dd>
       </div>
       <div>
@@ -19,10 +19,14 @@ export function AtlasRuntimeFacts({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function AtlasArchitecture() {
+export function AtlasArchitecture({ heading }: { heading: "h2" | "h4" }) {
+  const Heading = heading;
+  const DetailHeading = heading === "h2" ? "h3" : "h5";
   return (
     <div className={styles.architecture}>
-      <h3>How the runtime works</h3>
+      <Heading className={styles.architectureTitle}>
+        How the runtime works
+      </Heading>
       <figure className={styles.archDiagram}>
         <figcaption>Job submission, execution, and autoscaling</figcaption>
         <div className={styles.runtimeMap}>
@@ -56,7 +60,9 @@ export function AtlasArchitecture() {
             <span>Claim · heartbeat · report result</span>
           </div>
           <div className={styles.clusterDiagram}>
-            <h4>Kubernetes worker pools</h4>
+            <strong className={styles.clusterTitle}>
+              Kubernetes worker pools
+            </strong>
             <div className={styles.workerPools}>
               <p>
                 <strong>Shared</strong>
@@ -82,16 +88,21 @@ export function AtlasArchitecture() {
         <summary>Scaling, recovery, and telemetry</summary>
         <div className={styles.archPaths}>
           <div>
-            <h4>Scheduling and autoscaling</h4>
+            <DetailHeading className={styles.archPathTitle}>
+              Scheduling and autoscaling
+            </DetailHeading>
             <p>
-              Workers claim PostgreSQL rows with{" "}
+              Workers request jobs over HTTP. The Go scheduler claims eligible
+              PostgreSQL rows on their behalf with{" "}
               <code>FOR UPDATE SKIP LOCKED</code>. KEDA targets 25 queued jobs
-              per pod, and Kubernetes uses a 60-second scale-down stabilization
+              per pod. Kubernetes uses a 60-second scale-down stabilization
               window.
             </p>
           </div>
           <div>
-            <h4>Failure recovery</h4>
+            <DetailHeading className={styles.archPathTitle}>
+              Failure recovery
+            </DetailHeading>
             <p>
               Heartbeats renew leases. An expired lease returns the job to the
               queue and the next claim advances its attempt epoch. PostgreSQL
@@ -100,7 +111,9 @@ export function AtlasArchitecture() {
             </p>
           </div>
           <div>
-            <h4>Observability</h4>
+            <DetailHeading className={styles.archPathTitle}>
+              Observability
+            </DetailHeading>
             <p>
               WebSockets stream progress to the browser. OpenTelemetry sends
               spans to Tempo and pod logs to Loki. Prometheus tracks queue

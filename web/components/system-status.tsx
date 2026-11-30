@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { api } from "./lab-api";
 
 type Status = {
   online: boolean;
@@ -9,15 +11,14 @@ type Status = {
 };
 
 export function SystemStatus() {
-  const [status, setStatus] = useState<Status | null>(null);
+  const [status, setStatus] = useState<Status | "offline" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const update = () => {
-      fetch("/api/status", { signal: controller.signal, cache: "no-store" })
-        .then((result) => (result.ok ? result.json() : null))
-        .then(setStatus)
+      api<Status>("/api/status", { signal: controller.signal })
+        .then((result) => setStatus(result.online ? result : "offline"))
         .catch(() => {
-          if (!controller.signal.aborted) setStatus(null);
+          if (!controller.signal.aborted) setStatus("offline");
         });
     };
     update();
@@ -28,32 +29,43 @@ export function SystemStatus() {
     };
   }, []);
   return (
-    <div className="system-status">
+    <div className="system-status" role="status">
       <div>
-        <span>System</span>
-        <strong className={status?.online ? "online" : ""}>
-          <i className="status-dot" />
-          {status
-            ? status.online
+        <span>Live lab</span>
+        <strong className={status && status !== "offline" ? "online" : ""}>
+          <i className="status-dot" aria-hidden="true" />
+          {status === "offline"
+            ? "Temporarily offline"
+            : status
               ? "Operational"
-              : "Unavailable"
-            : "Status unavailable"}
+              : "Checking availability"}
         </strong>
       </div>
-      <div>
-        <span title="Ready Kubernetes worker pods across both pools">
-          Ready pods
-        </span>
-        <strong>{status?.readyWorkers ?? "—"}</strong>
-      </div>
-      <div>
-        <span title="95% of recent API requests finished within this time">
-          API p95
-        </span>
-        <strong>
-          {status?.p95Ms != null ? `${status.p95Ms.toFixed(1)} ms` : "—"}
-        </strong>
-      </div>
+      {status === "offline" && (
+        <div>
+          <Link href="/atlas/demo">Watch recording</Link>
+        </div>
+      )}
+      {status && status !== "offline" && (
+        <>
+          <div>
+            <span title="Ready Kubernetes worker pods across both pools">
+              Ready pods
+            </span>
+            <strong>{status.readyWorkers ?? "No data"}</strong>
+          </div>
+          <div>
+            <span title="95% of recent API requests finished within this time">
+              API p95
+            </span>
+            <strong>
+              {status.p95Ms != null
+                ? `${status.p95Ms.toFixed(1)} ms`
+                : "No samples"}
+            </strong>
+          </div>
+        </>
+      )}
     </div>
   );
 }

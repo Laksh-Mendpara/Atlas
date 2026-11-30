@@ -3,6 +3,14 @@ WORKDIR /source
 COPY web/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY web/ ./
+COPY cmd /atlas-source/cmd
+COPY internal /atlas-source/internal
+COPY migrations /atlas-source/migrations
+COPY deploy/kubernetes /atlas-source/deploy/kubernetes
+COPY deploy/go.Dockerfile /atlas-source/deploy/go.Dockerfile
+COPY go.mod go.sum /atlas-source/
+RUN mkdir -p public/atlas-media && \
+    tar -czf public/atlas-media/source.tar.gz -C /atlas-source .
 ARG NEXT_PUBLIC_PORTFOLIO_RESUME_PATH
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
