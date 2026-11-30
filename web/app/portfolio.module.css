@@ -1,26 +1,16 @@
 .hero {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.13fr) minmax(300px, 0.87fr);
-  gap: clamp(32px, 7vw, 100px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.9fr);
+  gap: clamp(30px, 6vw, 94px);
   align-items: center;
-  padding: clamp(38px, 6vw, 84px) 0 clamp(45px, 6vw, 78px);
-}
-
-.hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: -30px -10px 0;
-  background: radial-gradient(ellipse at 79% 42%, #12372c70, transparent 56%);
-  pointer-events: none;
-  content: "";
+  padding: clamp(34px, 5.8vw, 82px) 0 clamp(40px, 6vw, 82px);
 }
 
 .hero h1 {
-  margin: 18px 0 16px;
-  font-size: clamp(3.5rem, 7.2vw, 6.7rem);
+  margin: 12px 0 13px;
+  font-size: clamp(2.6rem, 5.7vw, 5.25rem);
   font-weight: 670;
-  line-height: 0.98;
+  line-height: 1;
   letter-spacing: -0.065em;
 }
 
@@ -28,53 +18,72 @@
   color: var(--accent);
 }
 
+.heroFocus {
+  max-width: 37ch;
+  margin: 0;
+  color: var(--subtle);
+  font-size: clamp(1rem, 1.9vw, 1.22rem);
+  line-height: 1.45;
+}
+
+.heroExperience {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 16px 0 5px;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.heroExperience strong {
+  font-weight: 750;
+}
+
+.heroExperience .portfolioIcon {
+  width: 22px;
+  height: 22px;
+  background: #fff;
+}
+
+.heroExperience .portfolioIcon img {
+  width: 15px;
+  height: 15px;
+}
+
+.heroAvailability {
+  margin: 5px 0 15px;
+}
+
 .actions,
-.runtimeLinks {
+.heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 8px 13px;
 }
 
-.actions .atlasQuickLink {
-  border-color: #508374;
-  background: #18312a;
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.actions .atlasQuickLink:hover {
-  border-color: var(--accent);
+.textLink:hover {
+  color: var(--text);
 }
 
 .runtime {
-  overflow: hidden;
-  border: 1px solid #4a7768;
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow: 0 26px 70px #02080b88;
-}
-
-.runtimeHeader {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  align-items: center;
-  padding: 17px 19px;
-  border-bottom: 1px solid var(--line);
-}
-
-.runtimeHeader > div {
-  display: grid;
-  gap: 4px;
-}
-
-.runtimeHeader strong {
-  font-size: 0.98rem;
-  line-height: 1.2;
-}
-
-.runtimeHeader div span {
-  color: var(--muted);
-  font-size: 0.85rem;
+  padding: clamp(16px, 2.5vw, 28px);
+  border: 1px solid #34554c;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #172923, var(--panel-deep) 80%);
 }
 
 .repository {
@@ -90,10 +99,11 @@
 }
 
 .runtimeMark {
-  width: 35px;
-  height: 35px;
-  border: 1px solid #35564e;
-  border-radius: 9px;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #4a7768;
+  border-radius: 6px;
   background:
     repeating-linear-gradient(
       135deg,
@@ -104,36 +114,29 @@
     #18352e;
 }
 
-.runtimeIntro {
-  padding: 22px 19px 24px;
-  background: radial-gradient(
-    ellipse at 75% 45%,
-    #1b392e,
-    var(--panel-deep) 75%
-  );
-}
-
 .runtimeTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   color: var(--text);
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
+  font-size: 1.23rem;
+  letter-spacing: 0.01em;
 }
 
-.previewSteps {
-  display: grid;
-  gap: 5px;
-  margin: 14px 0 19px;
-  padding-inline-start: 21px;
-  color: var(--subtle);
-  font-size: 0.95rem;
-  line-height: 1.45;
+.runtimeSubtitle {
+  margin: 10px 0 4px;
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.4;
 }
 
-.previewSteps li::marker {
-  color: var(--accent);
-  font-weight: 700;
+.runtimeSummary {
+  max-width: 40ch;
+  margin: 0 0 13px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 .section {
@@ -249,9 +252,9 @@
 
 .atlasIntro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 0.68fr);
   align-items: center;
-  gap: 33px;
+  gap: clamp(14px, 3vw, 33px);
 }
 
 .atlasIntro h3 {
@@ -289,6 +292,11 @@
 
 .dates {
   text-align: right;
+}
+
+.experience .summary {
+  max-width: 65ch;
+  color: var(--subtle);
 }
 
 .projects > article,
@@ -355,10 +363,6 @@
     gap: 35px;
   }
 
-  .hero h1 {
-    font-size: clamp(3.4rem, 9.2vw, 6.4rem);
-  }
-
   .experience > li {
     gap: 16px;
   }
@@ -370,8 +374,12 @@
     grid-template-columns: 1fr;
   }
 
+  .hero {
+    gap: 23px;
+  }
+
   .hero h1 {
-    font-size: clamp(2.75rem, 9vw, 5.5rem);
+    font-size: clamp(2.25rem, 9.7vw, 4.4rem);
   }
 
   .achievements {
@@ -412,31 +420,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-}
-.heroProfiles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 18px;
-  margin-top: 14px;
-}
-.heroProfiles a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  font-size: 0.9rem;
-  font-weight: 650;
-}
-.heroProfiles a:hover {
-  color: var(--accent);
-}
-.heroProfiles .portfolioIcon {
-  width: 22px;
-  height: 22px;
-}
-.heroProfiles .portfolioIcon img {
-  width: 15px;
-  height: 15px;
 }
 .profileLinks {
   display: grid;
@@ -779,8 +762,16 @@
     grid-template-columns: 1fr;
   }
 }
+.atlasActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 9px;
+  align-items: center;
+}
+
 .atlasNavigation {
-  justify-content: flex-end;
+  flex: 1 0 100%;
+  gap: 0 14px;
 }
 .architecture {
   margin-top: 26px;
@@ -959,9 +950,6 @@
   .archPaths {
     grid-template-columns: 1fr;
   }
-  .atlasNavigation {
-    justify-content: flex-start;
-  }
 }
 @media (max-width: 760px) {
   .runtimeMap {
@@ -1024,55 +1012,16 @@
   text-decoration: underline;
 }
 
-.heroCredentials {
-  margin: 0 0 20px;
-  color: var(--subtle);
-}
-.heroCredentials p {
-  margin: 6px 0;
-}
-.heroCredentials p:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-weight: 700;
-}
-.heroCredentials .portfolioIcon {
-  width: 22px;
-  height: 22px;
-  background: #fff;
-}
-.heroCredentials .portfolioIcon img {
-  width: 15px;
-  height: 15px;
-}
 .availability {
   color: var(--accent);
   font-size: 0.92rem;
+  line-height: 1.4;
 }
-.heroCredentialsList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 23px;
-  margin: 19px 0 0;
-  padding: 0;
-  list-style: none;
+
+.achievementLinks {
+  margin-top: 13px;
 }
-.heroCredentialsList a {
-  display: grid;
-  gap: 3px;
-}
-.heroCredentialsList a:hover strong {
-  text-decoration: underline;
-}
-.heroCredentialsList strong {
-  color: var(--accent);
-}
-.heroCredentialsList span {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
+
 .benchmarkHighlights {
   margin-top: 19px;
 }
@@ -1090,6 +1039,15 @@
 }
 .benchmarkHighlights dl {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 731px) {
+  .atlas .benchmarkHighlights dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.atlas :global(.system-status) {
+  margin-top: 16px;
+  padding: 12px 0 0;
 }
 .benchmarkHighlights dl > div,
 .skills > div {
@@ -1128,7 +1086,4 @@
 }
 .allProjects {
   margin-top: 18px;
-}
-.featuredProjects > article:last-child {
-  grid-column: 1 / -1;
 }

@@ -12,8 +12,6 @@ import {
   atlasSource,
   availability,
   featuredProjects,
-  githubProfile,
-  linkedIn,
   technicalSkills,
   email,
   experience,
@@ -54,22 +52,23 @@ export default function Home() {
         <div>
           <p className="eyebrow">
             <span className="small-rule" aria-hidden="true" /> Software engineer
-            · IIT Jodhpur CSE ’27
           </p>
           <h1 id="hero-title">
             Laksh <span>Mendpara</span>
           </h1>
-          <div className={styles.heroCredentials}>
-            <p>
-              <PortfolioIcon name="google" /> Former Google SWE intern
-            </p>
-            <p>Backend infrastructure, distributed systems, and applied AI.</p>
-            <p className={styles.availability}>{availability}</p>
-          </div>
-          <div className={styles.actions}>
-            <a className="button secondary" href="#experience">
-              Explore my work
-            </a>
+          <p className={styles.heroFocus}>
+            Backend infrastructure, distributed systems, and applied AI.
+          </p>
+          <p className={styles.heroExperience}>
+            <PortfolioIcon name="google" />
+            <span>
+              Former Software Engineering Intern at <strong>Google</strong>
+            </span>
+          </p>
+          <p className={`${styles.availability} ${styles.heroAvailability}`}>
+            {availability}
+          </p>
+          <div className={styles.heroActions}>
             <a
               className="button primary"
               href={resumePath}
@@ -78,67 +77,31 @@ export default function Home() {
             >
               View résumé
             </a>
-            <Link className={`button ${styles.atlasQuickLink}`} href="/atlas">
+            <a className={styles.textLink} href="#experience">
+              Explore my work
+            </a>
+          </div>
+        </div>
+        <aside className={styles.runtime} aria-labelledby="atlas-preview">
+          <h2 className={styles.runtimeTitle} id="atlas-preview">
+            <span className={styles.runtimeMark} aria-hidden="true" />
+            ATLAS
+          </h2>
+          <p className={styles.runtimeSubtitle}>
+            Live Go scheduler on Kubernetes
+          </p>
+          <p className={styles.runtimeSummary}>
+            Run jobs, watch the worker pool scale, and trace a retry after a
+            worker crashes.
+          </p>
+          <div className={styles.heroActions}>
+            <Link className="button secondary" href="/atlas">
               Try ATLAS
             </Link>
-            <Link className="button secondary" href="/atlas/demo">
+            <Link className={styles.textLink} href="/atlas/demo">
               Watch recovery
             </Link>
           </div>
-          <ul className={styles.heroCredentialsList}>
-            <li>
-              <a href="#achievements">
-                <strong>Gold + Silver</strong>
-                <span>Inter-IIT Tech Meet</span>
-              </a>
-            </li>
-            <li>
-              <a href={leetCode} target="_blank" rel="noopener noreferrer">
-                <strong>750+</strong>
-                <span>LeetCode problems solved</span>
-              </a>
-            </li>
-          </ul>
-          <nav
-            className={styles.heroProfiles}
-            aria-label="Professional profiles"
-          >
-            <a href={githubProfile} target="_blank" rel="noopener noreferrer">
-              <PortfolioIcon name="github" /> GitHub
-            </a>
-            <a href={linkedIn} target="_blank" rel="noopener noreferrer">
-              <PortfolioIcon name="linkedin" /> LinkedIn
-            </a>
-          </nav>
-        </div>
-        <aside className={styles.runtime} aria-labelledby="atlas-preview">
-          <div className={styles.runtimeHeader}>
-            <span className={styles.runtimeMark} aria-hidden="true" />
-            <div>
-              <strong id="atlas-preview">ATLAS</strong>
-              <span>A live demo of my Go scheduler on Kubernetes</span>
-            </div>
-          </div>
-          <div className={styles.runtimeIntro}>
-            <h2 className={styles.runtimeTitle}>
-              Run a workload. Break a worker.
-            </h2>
-            <ol className={styles.previewSteps}>
-              <li>Submit 100 graph jobs.</li>
-              <li>Watch Kubernetes add worker pods.</li>
-              <li>Crash a worker and trace the job’s retry.</li>
-            </ol>
-            <div className={styles.runtimeLinks}>
-              <Link className="button primary" href="/atlas">
-                Try the live lab
-              </Link>
-              <Link className="button secondary" href="/atlas/demo">
-                Watch recovery
-              </Link>
-            </div>
-            <BenchmarkHighlights />
-          </div>
-          <SystemStatus />
         </aside>
       </section>
 
@@ -164,12 +127,12 @@ export default function Home() {
                 </div>
                 <div>
                   <p className={styles.summary}>{context}</p>
+                  <Evidence items={evidence} />
                   <ul className={styles.experienceDecisions}>
                     {decisions.map((decision) => (
                       <li key={decision}>{decision}</li>
                     ))}
                   </ul>
-                  <Evidence items={evidence} />
                 </div>
               </li>
             ),
@@ -199,33 +162,37 @@ export default function Home() {
               <h3 id="atlas-title">ATLAS</h3>
               <p className={styles.atlasDescription}>{atlasProject.summary}</p>
             </div>
-            <div className={styles.atlasNavigation}>
+            <div className={styles.atlasActions}>
               <Link className="button primary" href="/atlas">
                 Run the live demo
-              </Link>
-              <Link
-                className="button secondary"
-                href="/atlas/experiment/shared/inspect"
-              >
-                Browse jobs &amp; activity
-              </Link>
-              <Link className="button secondary" href="/atlas/demo">
-                Watch recovery
               </Link>
               <Link className="button secondary" href="/atlas/case-study">
                 Engineering case study
               </Link>
-              <Link className="button secondary" href="/atlas/benchmarks">
-                Benchmark results
-              </Link>
-              <a className="button secondary" href={atlasSource} download>
-                Download source
-              </a>
+              <nav
+                className={styles.atlasNavigation}
+                aria-label="ATLAS resources"
+              >
+                <Link className={styles.textLink} href="/atlas/demo">
+                  Watch recovery
+                </Link>
+                <Link
+                  className={styles.textLink}
+                  href="/atlas/experiment/shared/inspect"
+                >
+                  Jobs &amp; activity
+                </Link>
+                <a className={styles.textLink} href={atlasSource} download>
+                  Download source
+                </a>
+              </nav>
             </div>
           </div>
+          <BenchmarkHighlights />
           <AtlasArchitecture heading="h4" />
+          <SystemStatus />
         </section>
-        <ProjectCards projects={featuredProjects} featured />
+        <ProjectCards projects={featuredProjects} />
         <Link
           className={`button secondary ${styles.allProjects}`}
           href="/projects"
@@ -264,6 +231,16 @@ export default function Home() {
             ),
           )}
         </ul>
+        <div className={styles.achievementLinks}>
+          <a
+            className={styles.textLink}
+            href={leetCode}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            750+ LeetCode problems solved
+          </a>
+        </div>
       </section>
 
       <section

@@ -4,21 +4,9 @@ import styles from "@/app/portfolio.module.css";
 import { PortfolioIcon } from "./portfolio-icon";
 import { TechnicalNotes } from "./technical-notes";
 
-export function ProjectCards({
-  projects,
-  featured = false,
-}: {
-  projects: Project[];
-  featured?: boolean;
-}) {
+export function ProjectCards({ projects }: { projects: Project[] }) {
   return (
-    <div
-      className={
-        featured
-          ? `${styles.projects} ${styles.featuredProjects}`
-          : styles.projects
-      }
-    >
+    <div className={styles.projects}>
       {projects.map((project) => (
         <article key={project.title}>
           <div className={styles.projectMeta}>
