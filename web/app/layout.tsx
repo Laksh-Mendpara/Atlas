@@ -3,16 +3,28 @@ import Link from "next/link";
 import { PortfolioIcon } from "@/components/portfolio-icon";
 import { WebVitals } from "@/components/web-vitals";
 import { githubProfile, resumePath } from "./portfolio-content";
+import { siteUrl, siteDescription } from "./site";
 import "./globals.css";
 import styles from "./portfolio.module.css";
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: {
     default: "Laksh Mendpara · Software Engineer",
     template: "%s · Laksh Mendpara",
   },
-  description:
-    "Laksh Mendpara’s software engineering portfolio, résumé, achievements, and live ATLAS runtime.",
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName: "Laksh Mendpara",
+    title: "Laksh Mendpara · Backend and Infrastructure Engineer",
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary",
+    title: "Laksh Mendpara · Software Engineer",
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({
@@ -35,11 +47,11 @@ export default function RootLayout({
             <nav aria-label="Main navigation">
               <Link href="/#experience">Experience</Link>
               <Link href="/#projects">Projects</Link>
-              <Link href="/#research">Research</Link>
-              <Link href="/#achievements">Achievements</Link>
               <Link href="/#atlas" className="nav-lab">
                 ATLAS
               </Link>
+              <Link href="/#achievements">Achievements</Link>
+              <Link href="/#research">Research</Link>
               <Link href="/#contact">Contact</Link>
             </nav>
             <a
@@ -52,7 +64,9 @@ export default function RootLayout({
             </a>
           </div>
         </header>
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="frame site-footer">
           <Link href="/">Laksh Mendpara</Link>
           <div>
