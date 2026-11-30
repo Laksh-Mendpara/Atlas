@@ -269,29 +269,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "WARP x Metafusion",
-    featured: true,
-    category: "Applied ML",
-    dates: "Jan – Apr 2025",
-    summary:
-      "A natural-language MongoDB query engine deployed in collaboration with Metafusion.",
-    evidence: "3B model · 16 GB GPU memory · sub-second deployment latency",
-    signals: [
-      ["Training", "LoRA fine-tuning for structured query generation"],
-      [
-        "Deployment",
-        "Converted the fine-tuned model to GGUF and served it in a llama.cpp container.",
-      ],
-    ],
-    tools: ["Python", "C++", "llama.cpp", "Unsloth", "MongoDB"],
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/Laksh-Mendpara/WARPxMetafusion",
-      },
-    ],
-  },
-  {
     title: "RealmWeaver",
     category: "Systems",
     dates: "Sep – Nov 2024",
