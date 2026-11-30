@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { api, type Report } from "./lab-api";
 import style from "./reports.module.css";
 
+const reportDate = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+
 export function Reports({ baseline }: { baseline: Report[] }) {
   const [published, setPublished] = useState<Report[] | null>(null);
   const [error, setError] = useState("");
@@ -51,7 +56,7 @@ export function Reports({ baseline }: { baseline: Report[] }) {
                 : "Worker crash recovery"}
             </h2>
             <time dateTime={report.measuredAt}>
-              {new Date(report.measuredAt).toLocaleDateString()}
+              {reportDate.format(new Date(report.measuredAt))}
             </time>
           </div>
           <p>
