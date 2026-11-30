@@ -124,8 +124,9 @@ phase=render
 cp -R /source/deploy/kubernetes "$work/manifests"
 mkdir "$work/manifests/release"
 config_hash=$(printf '%s\n%s\n%s\n%s\n' "$mode" "$origin" "${GITHUB_OAUTH_CLIENT_ID:-}" "${GITHUB_OAUTH_CLIENT_SECRET:-}" | sha256sum | cut -d ' ' -f 1)
+gateway_hash=$(sha256sum "$work/manifests/base/gateway.yaml" | cut -d ' ' -f 1)
 jq -n --arg mode "$mode" --arg web "$web_image" --arg server "$server_image" --arg worker "$worker_image" \
-  --arg hash "$config_hash" '
+  --arg hash "$config_hash" --arg gatewayHash "$gateway_hash" '
   {
     apiVersion:"kustomize.config.k8s.io/v1beta1",kind:"Kustomization",resources:[("../"+$mode)],
     images: ([$web,$server,$worker] | to_entries | map({
@@ -136,7 +137,8 @@ jq -n --arg mode "$mode" --arg web "$web_image" --arg server "$server_image" --a
       target:{kind:"Deployment",name:.},
       patch:([{
         op:"add",path:"/spec/template/metadata/annotations",
-        value:{"atlas/config-hash":$hash}
+        value:({"atlas/config-hash":$hash} +
+          (if . == "caddy" then {"atlas/gateway-hash":$gatewayHash} else {} end))
       }]|tostring)
     }))
   }' > "$work/manifests/release/kustomization.yaml"

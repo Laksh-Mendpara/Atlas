@@ -1,66 +1,83 @@
 import styles from "@/app/portfolio.module.css";
 
+export function AtlasRuntimeFacts({ compact = false }: { compact?: boolean }) {
+  return (
+    <dl className={compact ? styles.compactFacts : styles.runtimeFacts}>
+      <div>
+        <dt>{compact ? "Autoscaled pods per pool" : "Replicas per pool"}</dt>
+        <dd>2–10</dd>
+      </div>
+      <div>
+        <dt>{compact ? "Jobs per pod" : "Concurrent jobs per pod"}</dt>
+        <dd>4</dd>
+      </div>
+      <div>
+        <dt>Worker lease</dt>
+        <dd>5 s</dd>
+      </div>
+    </dl>
+  );
+}
+
 export function AtlasArchitecture() {
   return (
     <div className={styles.architecture}>
       <h3>How the runtime works</h3>
       <figure className={styles.archDiagram}>
-        <figcaption>From job submission to durable result</figcaption>
-        <ol className={styles.jobPath}>
-          <li>
+        <figcaption>Job submission, execution, and autoscaling</figcaption>
+        <div className={styles.runtimeMap}>
+          <div className={styles.diagramNode}>
             <strong>Browser</strong>
-            <span>Next.js</span>
-          </li>
-          <li>
-            <strong>Caddy</strong>
-            <span>Gateway</span>
-          </li>
-          <li>
-            <strong>Go scheduler</strong>
-            <span>API · leases</span>
-          </li>
-          <li>
-            <strong>PostgreSQL</strong>
-            <span>Jobs · results</span>
-          </li>
-        </ol>
-        <div className={styles.clusterDiagram}>
-          <h4>Kubernetes</h4>
-          <div className={styles.workerPools}>
-            <p>
-              <strong>Shared workers</strong>
-              <span>Default · all visitors</span>
-            </p>
-            <p>
-              <strong>Personal workers</strong>
-              <span>Opt-in private runs</span>
-            </p>
+            <span>Next.js lab UI</span>
           </div>
-          <p className={styles.scalePath}>
-            Go scheduler ⇄ worker pods · claim / execute / commit
-          </p>
-          <p className={styles.scalePath}>
-            Queue depth → KEDA → autoscaler → worker replicas
-          </p>
+          <span className={styles.diagramArrow} aria-hidden="true">
+            →
+          </span>
+          <div className={styles.diagramNode}>
+            <strong>Caddy</strong>
+            <span>API and WebSocket routing</span>
+          </div>
+          <span className={styles.diagramArrow} aria-hidden="true">
+            →
+          </span>
+          <div className={`${styles.diagramNode} ${styles.schedulerNode}`}>
+            <strong>Go API &amp; scheduler</strong>
+            <span>Dispatch, leases, and result commits</span>
+          </div>
+          <span className={styles.diagramArrow} aria-hidden="true">
+            ⇄
+          </span>
+          <div className={styles.diagramNode}>
+            <strong>PostgreSQL</strong>
+            <span>Queue, attempts, and results</span>
+          </div>
+          <div className={styles.workerWire}>
+            <strong>Go scheduler ⇄ worker pods</strong>
+            <span>Claim · heartbeat · report result</span>
+          </div>
+          <div className={styles.clusterDiagram}>
+            <h4>Kubernetes worker pools</h4>
+            <div className={styles.workerPools}>
+              <p>
+                <strong>Shared</strong>
+                <span>Default · all visitors</span>
+              </p>
+              <p>
+                <strong>Personal</strong>
+                <span>Opt-in private runs</span>
+              </p>
+            </div>
+            <div className={styles.scalePath}>
+              <span>Queue depth</span>
+              <span aria-hidden="true">→</span>
+              <span>KEDA / HPA</span>
+              <span aria-hidden="true">→</span>
+              <span>Pod replicas</span>
+            </div>
+          </div>
         </div>
-        <p className={styles.runtimeFlowNote}>
-          Completed output is stored in PostgreSQL and shown with the job.
-        </p>
       </figure>
-      <dl className={styles.runtimeFacts}>
-        <div>
-          <dt>Replicas per pool</dt>
-          <dd>2–10</dd>
-        </div>
-        <div>
-          <dt>Concurrent jobs per pod</dt>
-          <dd>4</dd>
-        </div>
-        <div>
-          <dt>Worker lease</dt>
-          <dd>5 s</dd>
-        </div>
-      </dl>
+      <AtlasRuntimeFacts />
       <details className={styles.archDetails}>
         <summary>Scaling, recovery, and telemetry</summary>
         <div className={styles.archPaths}>

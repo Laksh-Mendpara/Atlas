@@ -15,6 +15,7 @@ data:
         X-Frame-Options DENY
         -Server
       }
+      header / >Cache-Control "no-cache"
       @atlas path /api/* /ws/* /readyz
       handle @atlas {
         reverse_proxy atlas-server:8080

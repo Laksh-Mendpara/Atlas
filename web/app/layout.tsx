@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PortfolioIcon } from "@/components/portfolio-icon";
 import { WebVitals } from "@/components/web-vitals";
 import { githubProfile, resumePath } from "./portfolio-content";
 import "./globals.css";
+import styles from "./portfolio.module.css";
 
 export const metadata: Metadata = {
   title: {
@@ -56,7 +58,13 @@ export default function RootLayout({
           <div>
             <Link href="/#atlas">ATLAS runtime</Link>
             <Link href="/#contact">Contact</Link>
-            <a href={githubProfile} target="_blank" rel="noopener noreferrer">
+            <a
+              className={styles.footerProfile}
+              href={githubProfile}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <PortfolioIcon name="github" />
               GitHub
             </a>
             <a href={resumePath} target="_blank" rel="noopener noreferrer">

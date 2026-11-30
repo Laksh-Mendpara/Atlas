@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { AtlasArchitecture } from "@/components/atlas-architecture";
+import {
+  AtlasArchitecture,
+  AtlasRuntimeFacts,
+} from "@/components/atlas-architecture";
 import { ProjectCatalog } from "@/components/project-catalog";
+import { PortfolioIcon } from "@/components/portfolio-icon";
 import { SystemStatus } from "@/components/system-status";
+import { TechnicalNotes } from "@/components/technical-notes";
 import {
   achievements,
-  codeforces,
   email,
   experience,
-  githubProfile,
-  leetCode,
-  linkedIn,
   mobile,
+  profiles,
   projects,
   research,
   resumePath,
@@ -42,45 +44,38 @@ export default function Home() {
             >
               View résumé
             </a>
+            <Link className={`button ${styles.atlasQuickLink}`} href="/atlas">
+              Try ATLAS
+            </Link>
           </div>
-          <div className={styles.profileLinks}>
-            <a href={githubProfile} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-            <a href={linkedIn} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-            <a href={leetCode} target="_blank" rel="noopener noreferrer">
-              LeetCode
-            </a>
-            <a href={codeforces} target="_blank" rel="noopener noreferrer">
-              Codeforces
-            </a>
-          </div>
+          <ProfileLinks />
         </div>
         <aside className={styles.runtime} aria-labelledby="atlas-preview">
           <div className={styles.runtimeHeader}>
             <span className={styles.runtimeMark} aria-hidden="true" />
             <div>
               <strong id="atlas-preview">ATLAS</strong>
-              <span>An interactive Kubernetes lab</span>
+              <span>A live demo of my Go scheduler on Kubernetes</span>
             </div>
           </div>
           <div className={styles.runtimeIntro}>
-            <p>
-              I built a job scheduler into this portfolio to show how background
-              work behaves under load. Run a batch, watch Kubernetes add
-              workers, and see how the scheduler finishes jobs after a worker
-              crashes.
-            </p>
+            <h2 className={styles.runtimeTitle}>
+              Run a workload. Break a worker.
+            </h2>
+            <ol className={styles.previewSteps}>
+              <li>Submit 100 graph jobs.</li>
+              <li>Watch Kubernetes add worker pods.</li>
+              <li>Crash a worker and trace the job’s retry.</li>
+            </ol>
             <div className={styles.runtimeLinks}>
               <Link className="button primary" href="/atlas">
-                Run jobs
+                Try the live lab
               </Link>
               <a className="button secondary" href="#atlas">
                 How it works
               </a>
             </div>
+            <AtlasRuntimeFacts compact />
           </div>
           <SystemStatus />
         </aside>
@@ -102,14 +97,26 @@ export default function Home() {
           <h2 id="achievements-title">Achievements</h2>
         </div>
         <ul className={styles.achievements}>
-          {achievements.map(({ rank, title, event, result, tone }) => (
-            <li key={title} data-tone={tone}>
-              <span className={styles.rank}>{rank}</span>
-              <span className={styles.event}>{event}</span>
-              <h3>{title}</h3>
-              <p>{result}</p>
-            </li>
-          ))}
+          {achievements.map(
+            ({ rank, title, event, result, tone, certificate }) => (
+              <li key={title} data-tone={tone}>
+                <span className={styles.rank}>{rank}</span>
+                <span className={styles.event}>{event}</span>
+                <h3>{title}</h3>
+                <p>{result}</p>
+                {certificate && (
+                  <a
+                    className={styles.repository}
+                    href={certificate}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View certificate
+                  </a>
+                )}
+              </li>
+            ),
+          )}
         </ul>
       </section>
 
@@ -123,15 +130,17 @@ export default function Home() {
         </div>
         <ol className={styles.experience}>
           {experience.map(
-            ({ company, role, dates, title, context, decisions, evidence }) => (
+            ({ company, logo, role, dates, context, decisions, evidence }) => (
               <li key={company}>
                 <div className={styles.experienceIdentity}>
-                  <p className={styles.company}>{company}</p>
+                  <h3 className={styles.company}>
+                    <PortfolioIcon name={logo} />
+                    {company}
+                  </h3>
                   <p className={styles.role}>{role}</p>
                   <span className={styles.dates}>{dates}</span>
                 </div>
-                <article>
-                  <h3>{title}</h3>
+                <div>
                   <p className={styles.summary}>{context}</p>
                   <ul className={styles.experienceDecisions}>
                     {decisions.map((decision) => (
@@ -139,7 +148,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <Evidence items={evidence} />
-                </article>
+                </div>
               </li>
             ),
           )}
@@ -173,7 +182,8 @@ export default function Home() {
               dates,
               summary,
               findings,
-              credit,
+              publication,
+              advisor,
               evidence,
               href,
             }) => (
@@ -184,14 +194,24 @@ export default function Home() {
                   <span>{subtitle}</span>
                 </h3>
                 <p className={styles.summary}>{summary}</p>
-                <ul className={styles.experienceDecisions}>
-                  {findings.map((finding) => (
-                    <li key={finding}>{finding}</li>
-                  ))}
-                </ul>
                 <Evidence items={evidence} />
-                <div className={styles.researchCredit}>
-                  <p>{credit}</p>
+                <div className={styles.researchBody}>
+                  <TechnicalNotes notes={findings} />
+                  <div className={styles.researchCredit}>
+                    {publication && <p>{publication}</p>}
+                    <p>Advisor Prof. {advisor.name}</p>
+                    <a
+                      className={styles.repository}
+                      href={advisor.scholar}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Google Scholar for ${advisor.name} (opens in new tab)`}
+                    >
+                      Google Scholar
+                    </a>
+                  </div>
+                </div>
+                <div className={styles.projectLinks}>
                   <a
                     className={styles.repository}
                     href={href}
@@ -199,6 +219,7 @@ export default function Home() {
                     rel="noopener noreferrer"
                     aria-label={`GitHub for ${title} (opens in new tab)`}
                   >
+                    <PortfolioIcon name="github" />
                     GitHub
                   </a>
                 </div>
@@ -228,7 +249,7 @@ export default function Home() {
           </div>
           <div className={styles.atlasNavigation}>
             <Link className="button primary" href="/atlas">
-              Open shared lab
+              Run the live demo
             </Link>
             <Link
               className="button secondary"
@@ -275,30 +296,35 @@ export default function Home() {
         <div>
           <h2 id="contact-title">Contact</h2>
           <div className={styles.contactDetails}>
-            <a href={`mailto:${email}`}>{email}</a>
-            <a href={`tel:${mobile.dial}`}>{mobile.display}</a>
+            <a href={`mailto:${email}`}>
+              <PortfolioIcon name="mail" />
+              <span>{email}</span>
+            </a>
+            <a href={`tel:${mobile.dial}`}>
+              <PortfolioIcon name="phone" />
+              <span>{mobile.display}</span>
+            </a>
           </div>
         </div>
-        <div className={styles.runtimeLinks}>
-          <a
-            className="button secondary"
-            href={linkedIn}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn
-          </a>
-          <a
-            className="button secondary"
-            href={githubProfile}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
-        </div>
+        <ProfileLinks />
       </section>
     </div>
+  );
+}
+
+function ProfileLinks() {
+  return (
+    <nav className={styles.profileLinks} aria-label="Laksh Mendpara’s profiles">
+      {profiles.map(({ name, handle, href, icon }) => (
+        <a href={href} key={name} target="_blank" rel="noopener noreferrer">
+          <PortfolioIcon name={icon} />
+          <div>
+            <strong>{name}</strong>
+            <span>{handle}</span>
+          </div>
+        </a>
+      ))}
+    </nav>
   );
 }
 

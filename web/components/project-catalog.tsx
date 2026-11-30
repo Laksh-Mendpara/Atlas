@@ -7,6 +7,8 @@ import {
   type ProjectCategory,
 } from "@/app/portfolio-content";
 import styles from "@/app/portfolio.module.css";
+import { PortfolioIcon } from "./portfolio-icon";
+import { TechnicalNotes } from "./technical-notes";
 
 export function ProjectCatalog({ projects }: { projects: Project[] }) {
   const [category, setCategory] = useState<"All" | ProjectCategory>("All");
@@ -20,7 +22,7 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
         project.category,
         project.summary,
         project.evidence,
-        ...project.signals,
+        ...project.signals.flat(),
         ...project.tools,
       ]
         .join(" ")
@@ -70,12 +72,14 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
             <h3>{project.title}</h3>
             <p className={styles.summary}>{project.summary}</p>
             <p className={styles.projectEvidence}>{project.evidence}</p>
-            <ul className={styles.projectSignals}>
-              {project.signals.map((signal) => (
-                <li key={signal}>{signal}</li>
-              ))}
-            </ul>
-            <p className={styles.tools}>{project.tools.join(" · ")}</p>
+            <div className={styles.projectBody}>
+              <TechnicalNotes notes={project.signals} />
+              <ul className={styles.projectTools} aria-label="Technologies">
+                {project.tools.map((tool) => (
+                  <li key={tool}>{tool}</li>
+                ))}
+              </ul>
+            </div>
             <div className={styles.projectLinks}>
               {project.links.map((link) => (
                 <a
@@ -86,6 +90,7 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
                   rel="noopener noreferrer"
                   aria-label={`${link.label} for ${project.title} (opens in new tab)`}
                 >
+                  <PortfolioIcon name="github" />
                   {link.label}
                 </a>
               ))}
