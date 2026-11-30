@@ -13,6 +13,7 @@ import {
   type Worker,
 } from "./lab-api";
 import style from "./lab.module.css";
+import { AtlasFallback } from "./atlas-fallback";
 
 type Frame = {
   snapshot: Snapshot;
@@ -29,12 +30,12 @@ function useLab(id: string | null) {
   const [connection, setConnection] = useState<
     "Connecting" | "Live" | "Reconnecting" | "Unavailable"
   >("Connecting");
-  const [problem, setProblem] = useState("");
   useEffect(() => {
     if (!id) return;
     let disposed = false;
     let socket: WebSocket | undefined;
     let retry: ReturnType<typeof setTimeout>;
+    let handshake: ReturnType<typeof setTimeout>;
     let cursor = 0;
     let activeRun = "";
     let delay = 750;
@@ -69,7 +70,6 @@ function useLab(id: string | null) {
         });
         if (disposed) return;
         record(snapshot);
-        setProblem("");
         if (initial) {
           cursor = snapshot.cursor;
           void recent().catch(() => undefined);
@@ -78,7 +78,9 @@ function useLab(id: string | null) {
         socket = new WebSocket(
           `${scheme}://${location.host}/ws/experiments/${id}?after=${cursor}`,
         );
+        handshake = setTimeout(() => socket?.close(), 6000);
         socket.onopen = () => {
+          clearTimeout(handshake);
           delay = 750;
           setConnection("Live");
         };
@@ -94,12 +96,12 @@ function useLab(id: string | null) {
           }
         };
         socket.onclose = () => {
+          clearTimeout(handshake);
           if (!disposed) schedule(false);
         };
         socket.onerror = () => socket?.close();
-      } catch (error) {
+      } catch {
         if (disposed) return;
-        setProblem((error as Error).message);
         setConnection("Unavailable");
         retry = setTimeout(() => void connect(initial), 5000);
       }
@@ -118,10 +120,11 @@ function useLab(id: string | null) {
       disposed = true;
       controller.abort();
       clearTimeout(retry);
+      clearTimeout(handshake);
       socket?.close();
     };
   }, [id]);
-  return { state, events, samples, connection, problem };
+  return { state, events, samples, connection };
 }
 
 function mergeEvents(previous: LabEvent[], incoming: LabEvent[]) {
@@ -149,13 +152,15 @@ export function Lab({ initialId: id }: { initialId: string }) {
   } | null>(null);
   const [allEvents, setAllEvents] = useState(false);
   const keys = useRef(new Map<string, string>());
-  const { state, events, samples, connection, problem } = useLab(id);
+  const { state, events, samples, connection } = useLab(id);
+  const offline = connection === "Unavailable";
+  const hasSnapshot = state !== null;
   const shared = id === "shared";
   const running = Boolean(state && (state.queued > 0 || state.running > 0));
   const runDone = Boolean(state?.submitted && !running);
   const remaining = running ? 500 - (state?.submitted ?? 0) : 500;
   const canSubmit = Boolean(
-    session && state && !pending && !state.poolOccupied,
+    session && state && !offline && !pending && !state.poolOccupied,
   );
   const trackedRun = submittedRun || state?.runId;
   const inspector = `/atlas/experiment/${id}/inspect`;
@@ -184,14 +189,19 @@ export function Lab({ initialId: id }: { initialId: string }) {
   );
 
   useEffect(() => {
+    if (!hasSnapshot || offline || session) return;
     let active = true;
-    void ensureSession()
-      .then((ready) => {
-        if (active) setSession(ready);
-      })
-      .catch((err: Error) => {
-        if (active) setMessage(err.message);
-      });
+    let retry: ReturnType<typeof setTimeout>;
+    function initialize() {
+      void ensureSession()
+        .then((ready) => {
+          if (active) setSession(ready);
+        })
+        .catch(() => {
+          if (active) retry = setTimeout(initialize, 5000);
+        });
+    }
+    initialize();
     if (new URLSearchParams(location.search).get("auth") === "failed") {
       setMessage(
         "GitHub sign-in could not finish. Your guest session is still available.",
@@ -199,8 +209,9 @@ export function Lab({ initialId: id }: { initialId: string }) {
     }
     return () => {
       active = false;
+      clearTimeout(retry);
     };
-  }, []);
+  }, [hasSnapshot, offline, session]);
 
   async function action(label: string, perform: () => Promise<void>) {
     setPending(label);
@@ -217,7 +228,11 @@ export function Lab({ initialId: id }: { initialId: string }) {
 
   async function mutation<T>(path: string, payload: unknown) {
     const fingerprint = path + JSON.stringify(payload);
-    const key = keys.current.get(fingerprint) ?? crypto.randomUUID();
+    const key =
+      keys.current.get(fingerprint) ??
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
     keys.current.set(fingerprint, key);
     const result = await post<T>(path, payload, key);
     keys.current.delete(fingerprint);
@@ -259,53 +274,86 @@ export function Lab({ initialId: id }: { initialId: string }) {
     });
   }
 
+  const heading = (
+    <section className={style.heading}>
+      <div>
+        <p className="eyebrow">
+          <span className="small-rule" /> ATLAS
+        </p>
+        <h1>{shared ? "Shared worker lab" : "Personal experiment"}</h1>
+        <p>
+          {shared
+            ? "Submit a batch of computing tasks to the shared worker pool. Everyone can see this queue, its job results, and its recovery events."
+            : "Only your session can see these jobs, results, and logs. Personal experiments use a separate worker pool with one run at a time."}
+        </p>
+      </div>
+      <div className={style.mode}>
+        {shared ? (
+          <button
+            className="button secondary"
+            disabled={!session || offline || Boolean(pending)}
+            onClick={newExperiment}
+          >
+            Open personal lab
+          </button>
+        ) : (
+          <Link className="button secondary" href="/atlas">
+            Back to shared lab
+          </Link>
+        )}
+        {session && <small>{session.user.name}</small>}
+        {session?.github && !session.user.name.startsWith("@") && (
+          <a href="/api/auth/github">Sign in with GitHub</a>
+        )}
+        {session?.user.name.startsWith("@") && (
+          <button
+            className={style.textButton}
+            onClick={() =>
+              void action("logout", async () => {
+                await post("/api/auth/logout", {});
+                location.reload();
+              })
+            }
+          >
+            Sign out
+          </button>
+        )}
+      </div>
+    </section>
+  );
+  const offlineNotice = (
+    <AtlasFallback
+      message="The live scheduler is temporarily offline. We’ll keep checking for it."
+      stale={hasSnapshot}
+    />
+  );
+
+  if (!hasSnapshot) {
+    return (
+      <div className={`frame ${style.lab}`}>
+        {heading}
+        {offline ? (
+          offlineNotice
+        ) : (
+          <p className={style.notice} role="status">
+            Checking the live scheduler…{" "}
+            <Link href="/atlas/demo">Watch the recording</Link>
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={`frame ${style.lab}`}>
-      <section className={style.heading}>
-        <div>
-          <p className="eyebrow">
-            <span className="small-rule" /> ATLAS
-          </p>
-          <h1>{shared ? "Shared worker lab" : "Personal experiment"}</h1>
-          <p>
-            {shared
-              ? "Submit a batch of computing tasks to the shared worker pool. Everyone can see this queue, its job results, and its recovery events."
-              : "Only your session can see these jobs, results, and logs. Personal experiments use a separate worker pool with one run at a time."}
-          </p>
-        </div>
-        <div className={style.mode}>
-          {shared ? (
-            <button
-              className="button secondary"
-              disabled={!session || Boolean(pending)}
-              onClick={newExperiment}
-            >
-              Open personal lab
-            </button>
-          ) : (
-            <Link className="button secondary" href="/atlas">
-              Back to shared lab
-            </Link>
-          )}
-          {session && <small>{session.user.name}</small>}
-          {session?.github && !session.user.name.startsWith("@") && (
-            <a href="/api/auth/github">Sign in with GitHub</a>
-          )}
-          {session?.user.name.startsWith("@") && (
-            <button
-              className={style.textButton}
-              onClick={() =>
-                void action("logout", async () => {
-                  await post("/api/auth/logout", {});
-                  location.reload();
-                })
-              }
-            >
-              Sign out
-            </button>
-          )}
-        </div>
-      </section>
+      {heading}
+      {offline && offlineNotice}
+      {connection === "Reconnecting" && (
+        <p className={style.notice} role="status">
+          Live events are reconnecting. Job counts refresh while we retry.{" "}
+          <Link href="/atlas/demo">Watch the recording</Link>
+        </p>
+      )}
       <nav className={style.workflowNav} aria-label="Lab tools">
         <a className="button secondary" href="#submit-jobs">
           Submit jobs
@@ -335,10 +383,9 @@ export function Lab({ initialId: id }: { initialId: string }) {
         </Link>
       </nav>
 
-      {(message || problem || state?.poolOccupied) && (
+      {(message || state?.poolOccupied) && (
         <p role="status" className={style.notice}>
           {message ||
-            problem ||
             "Another personal experiment is using this pool. The submit buttons will become available when it finishes."}
         </p>
       )}
@@ -470,6 +517,7 @@ export function Lab({ initialId: id }: { initialId: string }) {
                 className="button danger"
                 disabled={
                   !session ||
+                  offline ||
                   !running ||
                   Boolean(pending) ||
                   awaitingCrash ||
@@ -570,6 +618,7 @@ export function Lab({ initialId: id }: { initialId: string }) {
             <div
               className={style.timeline}
               tabIndex={0}
+              role="region"
               aria-label="Timestamped activity"
             >
               {visible.length === 0 && (
@@ -653,7 +702,12 @@ function WorkerTable({ workers }: { workers: Worker[] }) {
       </p>
     );
   return (
-    <div className={style.tableWrap}>
+    <div
+      className={style.tableWrap}
+      tabIndex={0}
+      role="region"
+      aria-label="Worker status table"
+    >
       <table className={style.table}>
         <thead>
           <tr>

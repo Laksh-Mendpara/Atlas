@@ -99,7 +99,17 @@ export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(path, { cache: "no-store", ...options });
+  const timeout = AbortSignal.timeout(6000);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeout])
+    : timeout;
+  let response: Response;
+  try {
+    response = await fetch(path, { cache: "no-store", ...options, signal });
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new Error("ATLAS did not respond. Try again shortly.");
+  }
   if (!response.ok) {
     const error = (await response.json().catch(() => ({}))) as {
       message?: string;

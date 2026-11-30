@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { AtlasFallback } from "./atlas-fallback";
 import { api } from "./lab-api";
 import styles from "./observability.module.css";
 
@@ -342,9 +343,10 @@ export function RuntimeMetrics() {
         )}
       </div>
       {problem && (
-        <p className={styles.notice} role="status">
-          {problem}
-        </p>
+        <AtlasFallback
+          message="Live Prometheus history is temporarily unavailable."
+          stale={data !== null}
+        />
       )}
       {!problem && data === null && (
         <p className={styles.empty} role="status">

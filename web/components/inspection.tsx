@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AtlasFallback } from "./atlas-fallback";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   api,
@@ -586,11 +587,7 @@ function JobResults({
           </span>
         )}
       </div>
-      {problem && (
-        <p className={styles.notice} role="status">
-          {problem}
-        </p>
-      )}
+      {problem && <AtlasFallback message={problem} stale={data !== null} />}
       {!problem && !data && (
         <p className={styles.empty} role="status">
           Loading task inputs and results…
@@ -794,11 +791,7 @@ export function RunInspector({
           <code className={styles.runCode}>Run {data.snapshot.runId}</code>
         )}
       </div>
-      {problem && (
-        <p className={styles.notice} role="status">
-          {problem}
-        </p>
-      )}
+      {problem && <AtlasFallback message={problem} stale={data !== null} />}
       {!problem && !data && (
         <p className={styles.empty} role="status">
           Loading run data…
@@ -981,11 +974,7 @@ export function TraceInspector({
           Refresh trace
         </button>
       </div>
-      {problem && (
-        <p className={styles.notice} role="status">
-          {problem}
-        </p>
-      )}
+      {problem && <AtlasFallback message={problem} stale={data !== null} />}
       {!problem && !data && (
         <p className={styles.empty}>Loading recorded spans and logs…</p>
       )}
