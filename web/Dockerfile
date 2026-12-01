@@ -12,6 +12,7 @@ COPY go.mod go.sum /atlas-source/
 RUN mkdir -p public/atlas-media && \
     tar -czf public/atlas-media/source.tar.gz -C /atlas-source .
 ARG NEXT_PUBLIC_PORTFOLIO_RESUME_PATH
+ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
