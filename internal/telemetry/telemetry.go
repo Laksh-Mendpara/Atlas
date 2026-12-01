@@ -15,6 +15,21 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+func ConfigureLogging(component string) {
+	level := slog.LevelInfo
+	raw := os.Getenv("ATLAS_LOG_LEVEL")
+	err := level.UnmarshalText([]byte(raw))
+	if err != nil {
+		level = slog.LevelInfo
+	}
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level})).
+		With("component", component)
+	slog.SetDefault(logger)
+	if raw != "" && err != nil {
+		logger.Warn("Invalid ATLAS_LOG_LEVEL, using INFO")
+	}
+}
+
 func Init(ctx context.Context, service string) func(context.Context) error {
 	otel.SetTextMapPropagator(propagation.TraceContext{})
 	options := []sdktrace.TracerProviderOption{

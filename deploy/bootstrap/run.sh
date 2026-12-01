@@ -123,22 +123,28 @@ fi
 phase=render
 cp -R /source/deploy/kubernetes "$work/manifests"
 mkdir "$work/manifests/release"
-config_hash=$(printf '%s\n%s\n%s\n%s\n' "$mode" "$origin" "${GITHUB_OAUTH_CLIENT_ID:-}" "${GITHUB_OAUTH_CLIENT_SECRET:-}" | sha256sum | cut -d ' ' -f 1)
+config_hash=$(printf '%s\n%s\n%s\n%s\n%s\n' "$mode" "$origin" "${GITHUB_OAUTH_CLIENT_ID:-}" "${GITHUB_OAUTH_CLIENT_SECRET:-}" "${ATLAS_LOG_LEVEL:-INFO}" | sha256sum | cut -d ' ' -f 1)
+if [ -n "${ATLAS_CONTACT_EMAIL:-}${ATLAS_CONTACT_APP_PASSWORD:-}" ] || [ "$mode" != production ]; then
+  contact_hash=$(printf '%s\n%s\n' "${ATLAS_CONTACT_EMAIL:-}" "${ATLAS_CONTACT_APP_PASSWORD:-}" | sha256sum | cut -d ' ' -f 1)
+  config_hash=$(printf '%s\n%s\n' "$config_hash" "$contact_hash" | sha256sum | cut -d ' ' -f 1)
+fi
+worker_log_hash=$(printf '%s\n' "${ATLAS_LOG_LEVEL:-INFO}" | sha256sum | cut -d ' ' -f 1)
 gateway_hash=$(sha256sum "$work/manifests/base/gateway.yaml" | cut -d ' ' -f 1)
 jq -n --arg mode "$mode" --arg web "$web_image" --arg server "$server_image" --arg worker "$worker_image" \
-  --arg hash "$config_hash" --arg gatewayHash "$gateway_hash" '
+  --arg hash "$config_hash" --arg gatewayHash "$gateway_hash" --arg workerLogHash "$worker_log_hash" '
   {
     apiVersion:"kustomize.config.k8s.io/v1beta1",kind:"Kustomization",resources:[("../"+$mode)],
     images: ([$web,$server,$worker] | to_entries | map({
       name:(["atlas-web","atlas-server","atlas-worker"][.key]),
       newName:(.value|split("@")[0]),digest:(.value|split("@")[1])
     })),
-    patches: (["atlas-server","caddy"] | map({
+    patches: (["atlas-server","caddy","atlas-worker-shared","atlas-worker-personal"] | map({
       target:{kind:"Deployment",name:.},
       patch:([{
         op:"add",path:"/spec/template/metadata/annotations",
-        value:({"atlas/config-hash":$hash} +
-          (if . == "caddy" then {"atlas/gateway-hash":$gatewayHash} else {} end))
+        value:(if . == "caddy" then {"atlas/config-hash":$hash, "atlas/gateway-hash":$gatewayHash}
+          elif . == "atlas-server" then {"atlas/config-hash":$hash}
+          else {"atlas/log-config-hash":$workerLogHash} end)
       }]|tostring)
     }))
   }' > "$work/manifests/release/kustomization.yaml"
@@ -169,8 +175,14 @@ if [ "$mode" != production ] || [ -n "${GITHUB_OAUTH_CLIENT_ID:-}" ]; then
     --dry-run=client -o yaml | kubectl apply --server-side -f -
 fi
 kubectl -n "$namespace" create configmap atlas-runtime \
-  --from-literal="ATLAS_MODE=$mode" --from-literal="ATLAS_ORIGIN=$origin" --from-literal="ATLAS_CADDY_SITE=$caddy_site" \
+  --from-literal="ATLAS_LOG_LEVEL=${ATLAS_LOG_LEVEL:-INFO}" --from-literal="ATLAS_MODE=$mode" --from-literal="ATLAS_ORIGIN=$origin" --from-literal="ATLAS_CADDY_SITE=$caddy_site" \
   --dry-run=client -o yaml | kubectl apply --server-side -f -
+
+if [ -n "${ATLAS_CONTACT_EMAIL:-}${ATLAS_CONTACT_APP_PASSWORD:-}" ] || [ "$mode" != production ]; then
+  printf 'email=%s\napp-password=%s\n' "${ATLAS_CONTACT_EMAIL:-}" "${ATLAS_CONTACT_APP_PASSWORD:-}" > "$work/contact.env"
+  kubectl -n "$namespace" create secret generic atlas-contact --from-env-file="$work/contact.env" \
+    --dry-run=client -o yaml | kubectl apply --server-side -f -
+fi
 
 phase=keda
 if [ "$mode" != benchmark ]; then

@@ -38,7 +38,7 @@ type worker struct {
 }
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	telemetry.ConfigureLogging("worker")
 	shutdown := telemetry.Init(context.Background(), "atlas-worker")
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

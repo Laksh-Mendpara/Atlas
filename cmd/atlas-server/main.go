@@ -18,7 +18,7 @@ import (
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	telemetry.ConfigureLogging("scheduler")
 	if err := run(); err != nil {
 		slog.Error("atlas-server stopped", "error", err)
 		os.Exit(1)

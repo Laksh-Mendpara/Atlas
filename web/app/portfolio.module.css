@@ -1087,3 +1087,37 @@
 .allProjects {
   margin-top: 18px;
 }
+
+.contactForm {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 12px;
+  max-width: 620px;
+  min-width: 0;
+}
+.contactForm h3,
+.contactForm p {
+  margin: 0;
+}
+.contactForm label {
+  display: grid;
+  gap: 5px;
+  color: var(--subtle);
+}
+.contactForm input,
+.contactForm textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+}
+.contactForm textarea {
+  resize: vertical;
+}
+.contactForm button {
+  justify-self: start;
+}

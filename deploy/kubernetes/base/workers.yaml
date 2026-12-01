@@ -20,6 +20,8 @@ spec:
       containers:
         - name: worker
           image: atlas-worker
+          envFrom:
+            - configMapRef: {name: atlas-runtime}
           env:
             - {name: ATLAS_POOL, value: shared}
             - {name: ATLAS_SERVER_URL, value: "http://atlas-server-internal:8081"}
@@ -75,6 +77,8 @@ spec:
       containers:
         - name: worker
           image: atlas-worker
+          envFrom:
+            - configMapRef: {name: atlas-runtime}
           env:
             - {name: ATLAS_POOL, value: personal}
             - {name: ATLAS_SERVER_URL, value: "http://atlas-server-internal:8081"}

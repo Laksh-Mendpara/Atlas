@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactForm } from "@/components/contact-form";
 import { AtlasArchitecture } from "@/components/atlas-architecture";
 import { ProjectCards } from "@/components/project-cards";
 import { BenchmarkHighlights } from "@/components/benchmark-highlights";
@@ -364,6 +365,7 @@ export default function Home() {
           </div>
         </div>
         <ProfileLinks />
+        <ContactForm />
       </section>
     </div>
   );

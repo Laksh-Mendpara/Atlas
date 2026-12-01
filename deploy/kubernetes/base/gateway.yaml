@@ -9,6 +9,15 @@ data:
     }
     {$ATLAS_CADDY_SITE} {
       encode zstd gzip
+      log {
+        output stdout
+        format filter {
+          wrap json
+          request delete
+          resp_headers delete
+          user_id delete
+        }
+      }
       header {
         X-Content-Type-Options nosniff
         Referrer-Policy strict-origin-when-cross-origin
