@@ -60,6 +60,8 @@ jobs:
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
           push: true
+          build-args: |
+            ${{ matrix.name == 'atlas-web' && format('NEXT_PUBLIC_UMAMI_WEBSITE_ID={0}', vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID) || '' }}
           tags: ${{ steps.registry.outputs.path }}/${{ matrix.name }}:${{ github.sha }}
       - name: Record deployable reference
         run: printf '%s\n' '${{ steps.registry.outputs.path }}/${{ matrix.name }}@${{ steps.publish.outputs.digest }}' >> "$GITHUB_STEP_SUMMARY"

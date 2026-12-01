@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Script from "next/script";
 import { PortfolioIcon } from "@/components/portfolio-icon";
 import { WebVitals } from "@/components/web-vitals";
 import { githubProfile, resumePath } from "./portfolio-content";
@@ -87,6 +88,15 @@ export default function RootLayout({
           </div>
         </footer>
         <WebVitals />
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          <Script
+            src="https://cloud.umami.is/script.js"
+            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            data-domains="lakshmendpara.devs.surf"
+            data-do-not-track="true"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

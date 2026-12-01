@@ -117,7 +117,9 @@ if [ "$mode" = production ]; then
 else
   server_image=$(build_image atlas-server deploy/go.Dockerfile --opt target=server)
   worker_image=$(build_image atlas-worker deploy/go.Dockerfile --opt target=worker)
-  web_image=$(build_image atlas-web web/Dockerfile --opt "build-arg:NEXT_PUBLIC_PORTFOLIO_RESUME_PATH=${ATLAS_RESUME_PATH:-}")
+  web_image=$(build_image atlas-web web/Dockerfile \
+    --opt "build-arg:NEXT_PUBLIC_PORTFOLIO_RESUME_PATH=${ATLAS_RESUME_PATH:-}" \
+    --opt "build-arg:NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}")
 fi
 
 phase=render
