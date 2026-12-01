@@ -1,10 +1,10 @@
 # ATLAS
 
-Laksh Mendpara’s engineering portfolio with an interactive Kubernetes lab built into the ATLAS section. Submit bounded, predefined workloads, watch workers scale, inject a controlled worker failure, and follow lease recovery and result fencing in the activity timeline.
+ATLAS is my portfolio and a Go job scheduler running on Kubernetes. I built a live lab into the site so you can submit a batch, watch the worker pool scale, and crash a worker mid-job. The activity timeline shows when the lease expires, which worker takes over, and which attempt commits the result.
 
 ## Run locally
 
-Use a Docker engine that supports privileged Linux containers and the Docker Compose plugin. Internet access is needed for the initial image and dependency downloads. No host Kubernetes, Go, Node.js, or Helm setup is required.
+I run the whole stack through Docker Compose. You’ll need Docker with support for privileged Linux containers, the Compose plugin, and internet access for the first build. Compose handles Kubernetes, Go, Node.js, and Helm.
 
 ```sh
 docker compose up
@@ -43,15 +43,15 @@ docker compose logs -f bootstrap
 
 Wait for `ATLAS · Ready` before checking `curl -fsS http://127.0.0.1:8080/readyz`. This recovery keeps the existing cluster and database volumes.
 
-## How it runs
+## How I built ATLAS
 
-Compose starts K3s, BuildKit, and a private registry. The bootstrap service builds the project images, installs KEDA, migrates PostgreSQL, deploys the stack, and verifies readiness. The application and observability components run as Kubernetes pods. Caddy serves Next.js, the Go browser API, and same-origin WebSockets.
+Compose starts K3s, BuildKit, and a private registry. Bootstrap builds the images, installs KEDA, runs the PostgreSQL migrations, and waits for the rollout. The app and its monitoring stack run as Kubernetes pods. I use Caddy to route Next.js, the Go API, and WebSockets through the same origin.
 
-The shared lab is the default. Visitors can open an optional personal lab with session-scoped results. Both worker Deployments start automatically. Each pod gets its pool and identity through the Downward API, registers with the scheduler and heartbeats every second. Each pool has a minimum of two replicas, a maximum of ten, and a KEDA target of 25 queued jobs per worker. The personal pool admits one run at a time. The shared lab accepts contributions up to the run cap.
+The lab opens on the shared pool. You can also start a personal experiment with results tied to your session. Both worker Deployments start automatically. Each pod gets its pool and identity through the Downward API, registers with the scheduler and heartbeats every second. Each pool has a minimum of two replicas, a maximum of ten, and a KEDA target of 25 queued jobs per worker. The personal pool admits one run at a time. The shared lab accepts contributions up to the run cap.
 
 The default workload is 100 graph jobs paced to at least five seconds per attempt. Each run allows five crash requests, one pending at a time. Job assignments shows the worker process, crash attribution, lease expiration, and reassignment for each job.
 
-PostgreSQL holds queue state, attempt epochs, leases, results, and the event feed. A crash request goes to the next worker that renews an active lease. Kubernetes restarts the container, and the scheduler independently expires and reassigns its existing leases. Each completion must match the current worker, epoch, and unexpired lease. See [the architecture and failure model](docs/architecture.md) for transaction boundaries and recovery behavior.
+I keep the queue, attempt epochs, leases, results, and event feed in PostgreSQL. A crash request goes to the next worker that renews an active lease. Kubernetes restarts the container, and the scheduler independently expires and reassigns its existing leases. Each completion must match the current worker, epoch, and unexpired lease. See [the architecture and failure model](docs/architecture.md) for transaction boundaries and recovery behavior.
 
 ```sh
 docker compose exec -T k3s kubectl -n atlas get pods,deployments,hpa
@@ -74,9 +74,9 @@ docker compose stop test-db
 
 On Linux, set `ATLAS_UID` and `ATLAS_GID` to your user and group IDs if they differ from 1000.
 
-## Benchmark and deploy
+## Benchmarks and deployment
 
-Use the [benchmark guide](docs/benchmarks.md) to measure the worker pool in an isolated Compose project. Use the [public VM runbook](docs/deployment.md) to deploy the same images with TLS, off-VM backups, and private Grafana access.
+I run benchmarks in a separate Compose project so they have their own worker pool. The [benchmark guide](docs/benchmarks.md) has the commands and measurement details. For the public VM, I use the [deployment runbook](docs/deployment.md) for TLS, off-VM backups, and private Grafana access.
 
 ## Contact form
 
@@ -104,10 +104,9 @@ outcome and request ID. Request payloads, query strings, contact addresses,
 and SMTP credentials are omitted from these records. Caddy emits JSON access
 logs with request details and response headers removed.
 
-In Grafana Explore, select Loki to query ATLAS namespace logs, including the
-scheduler, workers, gateway, web process, database and migration jobs.
-The collector's own diagnostics are available through kubectl. Use the job
-inspector for events correlated to a particular run or job.
+I use Loki in Grafana Explore for logs across the ATLAS namespace. For a
+specific run or job, I start with the job inspector. If the collector itself
+is having trouble, I check its logs with kubectl.
 
 ```text
 {k8s_namespace_name="atlas", k8s_container_name="server"} | json | level="ERROR"
@@ -123,3 +122,10 @@ docker compose logs --tail 100 bootstrap k3s buildkit registry
 docker compose exec -T k3s kubectl -n atlas logs deploy/atlas-server --tail=100
 docker compose exec -T k3s kubectl -n atlas logs deploy/otel --tail=100
 ```
+
+## Analytics
+
+I use Umami Cloud to see how people find and use the site. Set
+`NEXT_PUBLIC_UMAMI_WEBSITE_ID` in `.env` for Compose builds or as a GitHub
+Actions repository variable for release images. The web build reads the ID,
+and tracking is limited to the production domain.
