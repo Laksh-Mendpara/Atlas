@@ -69,7 +69,7 @@ services:
       context: .
       dockerfile: deploy/bootstrap/Dockerfile
     environment:
-      ATLAS_ORIGIN: http://localhost:${ATLAS_WEB_PORT:-8080}
+      ATLAS_ORIGIN: ${ATLAS_ORIGIN:-http://localhost:8080}
       ATLAS_MODE: ${ATLAS_MODE:-local}
       ATLAS_RESUME_PATH: ${ATLAS_RESUME_PATH:-}
       GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
