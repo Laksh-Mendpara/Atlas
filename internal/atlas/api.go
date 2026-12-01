@@ -65,8 +65,8 @@ func (api *API) ConfigureMetrics() {
 
 func (api *API) Public() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /livez", empty)
-	mux.HandleFunc("GET /readyz", api.ready)
+	api.handle(mux, "GET /livez", empty)
+	api.handle(mux, "GET /readyz", api.ready)
 	api.handle(mux, "GET /api/status", api.status)
 	api.handle(mux, "POST /api/contact", api.contact)
 	api.handle(mux, "GET /api/observability/metrics", api.runtimeHistory)
@@ -118,6 +118,8 @@ func (writer *timedResponse) WriteHeader(status int) {
 func (api *API) handle(mux *http.ServeMux, pattern string, handler http.HandlerFunc) {
 	mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 		started := time.Now()
+		requestID := NewID()
+		w.Header().Set("X-Request-ID", requestID)
 		writer := &timedResponse{ResponseWriter: w, status: http.StatusOK}
 		base := r.Context()
 		if strings.HasPrefix(r.URL.Path, "/internal/jobs/") {
@@ -129,7 +131,20 @@ func (api *API) handle(mux *http.ServeMux, pattern string, handler http.HandlerF
 			r = r.WithContext(ctx)
 		}
 		defer func() {
-			api.Requests.WithLabelValues(pattern, r.Method, strconv.Itoa(writer.status)).Observe(time.Since(started).Seconds())
+			elapsed := time.Since(started)
+			api.Requests.WithLabelValues(pattern, r.Method, strconv.Itoa(writer.status)).Observe(elapsed.Seconds())
+			level := slog.LevelInfo
+			switch {
+			case writer.status >= 500:
+				level = slog.LevelError
+			case writer.status == http.StatusTooManyRequests:
+				level = slog.LevelWarn
+			case strings.HasPrefix(r.URL.Path, "/internal/"), pattern == "GET /readyz", pattern == "GET /livez":
+				level = slog.LevelDebug
+			}
+			slog.Log(r.Context(), level, "HTTP request completed",
+				"request_id", requestID, "route", pattern, "status", writer.status,
+				"duration_ms", elapsed.Milliseconds(), "trace_id", telemetry.TraceID(r.Context()))
 		}()
 		handler.ServeHTTP(writer, r)
 	})
@@ -169,7 +184,7 @@ func fail(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrConflict):
 		status, code, message = http.StatusConflict, "conflict", "The lab state changed. Refresh and try again."
 	default:
-		slog.Error("request failed", "error", err)
+		slog.Error("request failed", "request_id", w.Header().Get("X-Request-ID"), "error_type", fmt.Sprintf("%T", err))
 	}
 	writeJSON(w, status, map[string]string{"code": code, "message": message})
 }
@@ -413,6 +428,9 @@ func (api *API) count(action string, err error) {
 }
 
 func (api *API) stream(w http.ResponseWriter, r *http.Request) {
+	requestID := NewID()
+	w.Header().Set("X-Request-ID", requestID)
+	logger := slog.With("request_id", requestID, "route", "GET /ws/experiments/{id}")
 	if !api.checkOrigin(w, r) {
 		return
 	}
@@ -439,6 +457,11 @@ func (api *API) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer connection.CloseNow()
+	started := time.Now()
+	logger.Info("WebSocket opened")
+	defer func() {
+		logger.Info("WebSocket closed", "duration_ms", time.Since(started).Milliseconds())
+	}()
 	connection.SetReadLimit(1024)
 	ctx, cancel := context.WithTimeout(connection.CloseRead(r.Context()), 5*time.Minute)
 	defer cancel()
@@ -447,6 +470,9 @@ func (api *API) stream(w http.ResponseWriter, r *http.Request) {
 	for {
 		rows, reset, err := api.Store.Events(ctx, experiment, actor, after, false)
 		if err != nil {
+			if ctx.Err() == nil {
+				logger.Warn("WebSocket event read failed")
+			}
 			return
 		}
 		state, err := api.state(r.WithContext(ctx), actor)

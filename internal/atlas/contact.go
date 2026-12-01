@@ -45,10 +45,11 @@ func (api *API) contact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := sendContact(address, password, input.Email, input.Name, input.Message); err != nil {
-		slog.Warn("Contact email delivery failed")
+		slog.WarnContext(r.Context(), "Contact email delivery failed", "request_id", w.Header().Get("X-Request-ID"))
 		writeJSON(w, http.StatusBadGateway, map[string]string{"message": "Could not send your message. Please try again or use the email link."})
 		return
 	}
+	slog.InfoContext(r.Context(), "Contact email delivered", "request_id", w.Header().Get("X-Request-ID"))
 	w.WriteHeader(http.StatusNoContent)
 }
 

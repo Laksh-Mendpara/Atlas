@@ -89,3 +89,37 @@ The visitor's email appears in the message body and as Reply-To. The server conn
 For production deployment, pass the same private env file with
 `docker compose --env-file .env -f deploy/production.compose.yaml run --rm --build deploy`.
 Keep the app password out of source control.
+
+## Monitor logs
+
+The Go scheduler and workers emit structured JSON to stdout. Configure
+`ATLAS_LOG_LEVEL` in `.env` and redeploy to change the minimum severity.
+The default is `INFO`. Use `DEBUG` to include routine internal requests such
+as worker polling and heartbeats.
+
+HTTP logs include the route template, status, elapsed milliseconds and a
+generated request ID returned in the `X-Request-ID` response header. A trace
+ID is included when the request is traced. Contact delivery logs record the
+outcome and request ID. Request payloads, query strings, contact addresses,
+and SMTP credentials are omitted from these records. Caddy emits JSON access
+logs with request details and response headers removed.
+
+In Grafana Explore, select Loki to query ATLAS namespace logs, including the
+scheduler, workers, gateway, web process, database and migration jobs.
+The collector's own diagnostics are available through kubectl. Use the job
+inspector for events correlated to a particular run or job.
+
+```text
+{k8s_namespace_name="atlas", k8s_container_name="server"} | json | level="ERROR"
+{k8s_namespace_name="atlas", k8s_container_name="server"} | json | request_id="REQUEST_ID"
+{k8s_namespace_name="atlas", k8s_container_name="worker"} | json | atlas_observation="true"
+```
+
+Loki retains logs for 48 hours. Compose infrastructure and bootstrap
+diagnostics remain available through `docker compose logs`.
+
+```sh
+docker compose logs --tail 100 bootstrap k3s buildkit registry
+docker compose exec -T k3s kubectl -n atlas logs deploy/atlas-server --tail=100
+docker compose exec -T k3s kubectl -n atlas logs deploy/otel --tail=100
+```

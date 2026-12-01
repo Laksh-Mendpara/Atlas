@@ -4,7 +4,8 @@ receivers:
       grpc: {endpoint: "0.0.0.0:4317"}
       http: {endpoint: "0.0.0.0:4318"}
   filelog:
-    include: [/var/log/pods/atlas_atlas-*/*/*.log]
+    include: [/var/log/pods/atlas_*/*/*.log]
+    exclude: [/var/log/pods/atlas_otel-*/*/*.log]
     start_at: end
     include_file_path: true
     operators:
