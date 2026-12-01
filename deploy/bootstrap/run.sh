@@ -124,6 +124,10 @@ phase=render
 cp -R /source/deploy/kubernetes "$work/manifests"
 mkdir "$work/manifests/release"
 config_hash=$(printf '%s\n%s\n%s\n%s\n' "$mode" "$origin" "${GITHUB_OAUTH_CLIENT_ID:-}" "${GITHUB_OAUTH_CLIENT_SECRET:-}" | sha256sum | cut -d ' ' -f 1)
+if [ -n "${ATLAS_CONTACT_EMAIL:-}${ATLAS_CONTACT_APP_PASSWORD:-}" ] || [ "$mode" != production ]; then
+  contact_hash=$(printf '%s\n%s\n' "${ATLAS_CONTACT_EMAIL:-}" "${ATLAS_CONTACT_APP_PASSWORD:-}" | sha256sum | cut -d ' ' -f 1)
+  config_hash=$(printf '%s\n%s\n' "$config_hash" "$contact_hash" | sha256sum | cut -d ' ' -f 1)
+fi
 gateway_hash=$(sha256sum "$work/manifests/base/gateway.yaml" | cut -d ' ' -f 1)
 jq -n --arg mode "$mode" --arg web "$web_image" --arg server "$server_image" --arg worker "$worker_image" \
   --arg hash "$config_hash" --arg gatewayHash "$gateway_hash" '
@@ -171,6 +175,12 @@ fi
 kubectl -n "$namespace" create configmap atlas-runtime \
   --from-literal="ATLAS_MODE=$mode" --from-literal="ATLAS_ORIGIN=$origin" --from-literal="ATLAS_CADDY_SITE=$caddy_site" \
   --dry-run=client -o yaml | kubectl apply --server-side -f -
+
+if [ -n "${ATLAS_CONTACT_EMAIL:-}${ATLAS_CONTACT_APP_PASSWORD:-}" ] || [ "$mode" != production ]; then
+  printf 'email=%s\napp-password=%s\n' "${ATLAS_CONTACT_EMAIL:-}" "${ATLAS_CONTACT_APP_PASSWORD:-}" > "$work/contact.env"
+  kubectl -n "$namespace" create secret generic atlas-contact --from-env-file="$work/contact.env" \
+    --dry-run=client -o yaml | kubectl apply --server-side -f -
+fi
 
 phase=keda
 if [ "$mode" != benchmark ]; then

@@ -77,3 +77,15 @@ On Linux, set `ATLAS_UID` and `ATLAS_GID` to your user and group IDs if they dif
 ## Benchmark and deploy
 
 Use the [benchmark guide](docs/benchmarks.md) to measure the worker pool in an isolated Compose project. Use the [public VM runbook](docs/deployment.md) to deploy the same images with TLS, off-VM backups, and private Grafana access.
+
+## Contact form
+
+Set `ATLAS_CONTACT_EMAIL` to your Gmail address and
+`ATLAS_CONTACT_APP_PASSWORD` to its Gmail app password in the local `.env`.
+The address receives every message and also authenticates as its sender.
+The visitor's email appears in the message body and as Reply-To. The server connects to
+`smtp.gmail.com:465` over TLS. The deployment needs outbound TCP 465.
+
+For production deployment, pass the same private env file with
+`docker compose --env-file .env -f deploy/production.compose.yaml run --rm --build deploy`.
+Keep the app password out of source control.

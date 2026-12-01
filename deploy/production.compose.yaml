@@ -11,6 +11,8 @@ services:
       ATLAS_WEB_IMAGE: ${ATLAS_WEB_IMAGE:?Set the published web image digest}
       ATLAS_SERVER_IMAGE: ${ATLAS_SERVER_IMAGE:?Set the published server image digest}
       ATLAS_WORKER_IMAGE: ${ATLAS_WORKER_IMAGE:?Set the published worker image digest}
+      ATLAS_CONTACT_EMAIL: ${ATLAS_CONTACT_EMAIL:-}
+      ATLAS_CONTACT_APP_PASSWORD: ${ATLAS_CONTACT_APP_PASSWORD:-}
     volumes:
       - ..:/source:ro
       - ${ATLAS_KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}:/kubeconfig/config:ro

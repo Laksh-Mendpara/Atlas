@@ -68,6 +68,7 @@ func (api *API) Public() http.Handler {
 	mux.HandleFunc("GET /livez", empty)
 	mux.HandleFunc("GET /readyz", api.ready)
 	api.handle(mux, "GET /api/status", api.status)
+	api.handle(mux, "POST /api/contact", api.contact)
 	api.handle(mux, "GET /api/observability/metrics", api.runtimeHistory)
 	api.handle(mux, "POST /api/session", api.session)
 	api.handle(mux, "GET /api/auth/github", api.githubStart)
